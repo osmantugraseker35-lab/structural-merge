@@ -19,17 +19,22 @@
         <div id="ornekler" role="group" aria-label="Örnekler"></div>
         <label>Dil <select id="dil"></select></label>
       </div>
+      <div class="dosyalar">
+        <p>Kendi çakışman için git'in bıraktığı dosyayı aç ya da üç sürümü aşağıya yapıştır. Hiçbiri bilgisayarından çıkmaz.</p>
+        <div id="dosyalar"></div>
+      </div>
+      <input type="file" id="tek-dosya" hidden />
       <div class="surumler">
         <section class="bizim">
-          <h2><label for="sol">Bizim</label></h2>
+          <div class="ust"><h2><label for="sol">Bizim</label></h2><button type="button" class="kutu" data-ac="sol" aria-label="Bizim: dosya aç">Dosya aç</button></div>
           <div class="kod"><pre aria-hidden="true"></pre><textarea id="sol" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
         </section>
         <section>
-          <h2><label for="ata">Ortak ata</label></h2>
+          <div class="ust"><h2><label for="ata">Ortak ata</label></h2><button type="button" class="kutu" data-ac="ata" aria-label="Ortak ata: dosya aç">Dosya aç</button></div>
           <div class="kod"><pre aria-hidden="true"></pre><textarea id="ata" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
         </section>
         <section class="onlarin">
-          <h2><label for="sag">Onların</label></h2>
+          <div class="ust"><h2><label for="sag">Onların</label></h2><button type="button" class="kutu" data-ac="sag" aria-label="Onların: dosya aç">Dosya aç</button></div>
           <div class="kod"><pre aria-hidden="true"></pre><textarea id="sag" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
         </section>
       </div>
@@ -38,6 +43,10 @@
           <h2>kaynak</h2>
           <p id="agac-durum" role="status">Yükleniyor</p>
           <pre id="agac" tabindex="0" aria-label="kaynak'ın sonucu"></pre>
+          <div class="isler">
+            <button type="button" class="kutu" id="kopyala">Sonucu kopyala</button>
+            <button type="button" class="kutu" id="indir">Sonucu indir</button>
+          </div>
         </section>
         <section>
           <h2>Satır satır, git gibi</h2>

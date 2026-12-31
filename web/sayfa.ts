@@ -1,4 +1,6 @@
 import { Engine, LANGS, type LangName, type Piece, type Result, type Span } from './motor.ts';
+import { langOf, read, type Work, write } from './catisma.ts';
+import { keeper } from './kayitlar.ts';
 import { SAMPLES } from './ornekler.ts';
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -70,6 +72,9 @@ function backdrop(area: HTMLTextAreaElement, spans: Span[]) {
 }
 
 let turn = 0;
+/** Ekrandaki sonuç, dosyaya yazılacak hâliyle. */
+let merged = '';
+let fileName = 'birlesmis.txt';
 
 async function run() {
   const mine = ++turn;
@@ -81,6 +86,7 @@ async function run() {
     if (mine !== turn) return;
     backdrop(ours, result.sol);
     backdrop(theirs, result.sag);
+    merged = write(result.agac);
     paint(find('agac'), result.agac);
     paint(find('satir'), result.satir);
     find('agac-durum').textContent = tell(result);
@@ -95,7 +101,10 @@ for (const sample of SAMPLES) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = sample.name;
-  button.addEventListener('click', () => open(sample));
+  button.addEventListener('click', () => kept.leave(() => {
+    open(sample);
+    kept.forget();
+  }));
   samples.append(button);
 }
 
@@ -103,7 +112,7 @@ function choose(name: string | undefined) {
   for (const button of samples.children) button.setAttribute('aria-pressed', String(button.textContent === name));
 }
 
-function open(sample: (typeof SAMPLES)[number]) {
+function open(sample: Work & { name?: string }) {
   editors.left.value = sample.left;
   editors.base.value = sample.base;
   editors.right.value = sample.right;
@@ -124,4 +133,65 @@ for (const area of Object.values(editors)) {
 }
 lang.addEventListener('change', run);
 
+const work = (): Work => ({ lang: lang.value as LangName, left: editors.left.value, base: editors.base.value, right: editors.right.value });
+const kept = keeper<Work>({
+  key: 'kaynak',
+  extension: '.kaynak.json',
+  accept: '',
+  suggest: 'çakışma',
+  current: work,
+  open: (opened, name) => {
+    fileName = name.includes('.') && !name.endsWith('.kaynak.json') ? name : 'birlesmis.txt';
+    open(opened);
+  },
+  toFile: (value) => JSON.stringify(value),
+  fromFile: (text, name) => read(text, name, lang.value as LangName),
+});
+
+const picker = find<HTMLInputElement>('tek-dosya');
+let wanted: keyof typeof editors = 'left';
+const conflicted = document.createElement('button');
+conflicted.type = 'button';
+conflicted.textContent = 'Çakışmalı dosyayı aç';
+conflicted.addEventListener('click', () => kept.pick());
+find('dosyalar').append(conflicted, ...kept.buttons);
+for (const button of find('dosyalar').children) button.classList.add('kutu');
+
+const sideOf = { sol: 'left', ata: 'base', sag: 'right' } as const;
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-ac]')) {
+  button.addEventListener('click', () => {
+    wanted = sideOf[button.dataset.ac as keyof typeof sideOf];
+    picker.click();
+  });
+}
+picker.addEventListener('change', async () => {
+  const file = picker.files?.[0];
+  picker.value = '';
+  if (!file) return;
+  editors[wanted].value = await file.text();
+  lang.value = langOf(file.name) ?? lang.value;
+  fileName = file.name;
+  choose(undefined);
+  void run();
+});
+
+const copy = find<HTMLButtonElement>('kopyala');
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(merged);
+    copy.textContent = 'Kopyalandı';
+  } catch {
+    copy.textContent = 'Kopyalanamadı';
+  }
+  setTimeout(() => (copy.textContent = 'Sonucu kopyala'), 1500);
+});
+find('indir').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([merged], { type: 'text/plain' }));
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
 open(SAMPLES[0]!);
+kept.forget();
