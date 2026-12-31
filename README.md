@@ -64,9 +64,9 @@ Geliştirirken bakılan 16 depo (express, nest, typeorm, celery, django-rest-fra
 | kaynak | 893 | 632 | 261 | 35.814 |
 | mergiraf | 884 | 574 | 310 | 53.868 |
 
-"Farklı" her zaman yanlış demek değil: birleştiren kişi çoğu zaman sürüm numarası yükseltmiş ya da birleştirirken kod da değiştirmiş. Örnekler okunurken iki yanlış birleştirme bulundu (`parser.apply` çağrısı webpack'te, sürüm demeti celery'de) ve çağrı ile sayı listesi kuralları bunun üzerine eklendi. Tablodaki sayılar kurallardan sonrasıdır, ilk kümede 739 dosyanın 631'i aynıydı. Bütün farklar tek tek okunmadı.
+"Farklı" her zaman yanlış demek değil: birleştiren kişi çoğu zaman sürüm numarası yükseltmiş ya da birleştirirken kod da değiştirmiş. Örnekler okunurken iki yanlış birleştirme bulundu (`parser.apply` çağrısı webpack'te, sürüm demeti celery'de) ve çağrı ile sayı listesi kuralları bunun üzerine eklendi. Tablolar kurallardan sonrasını gösterir; kurallardan önce ilk tablodaki sayılar 739, 631 ve 108'di. Bütün farklar tek tek okunmadı.
 
-mergiraf JavaScript'te daha çok dosya çözüyor (224'e 196), kaynak C# ve Python'da.
+mergiraf JavaScript'te daha çok dosya çözüyor (224'e 195), kaynak C# ve Python'da.
 
 Dosyaların yarısı 15 milisaniyeden kısa sürüyor. En uzunu webpack'in üretilmiş bir dosyasıydı, 1,8 saniye. Ölçüm `cargo run --release -p olcum -- <depo.git>...` ile tekrarlanır.
 
