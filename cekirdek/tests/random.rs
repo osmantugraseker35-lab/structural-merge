@@ -82,13 +82,16 @@ fn separate_words_always_merge() {
         let mut found = Vec::new();
         words(&raw, 0, &mut found);
         found.retain(|(word, _)| word.kind.contains("identifier") || word.kind == "number" || word.kind == "integer");
+        let place = |word: &Raw| (word.range.end, if word.kind.contains("identifier") { "Yeni".to_owned() } else { "7".to_owned() });
+        // Go'da `make([]int, 0)` ancak adı `make` ise geçerlidir.
+        found.retain(|(word, _)| parse(lang, &rename(source, &[place(word)])).is_some());
         for seed in seeds() {
             let mut dice = Dice(seed);
             let mut sides: [Vec<(usize, String)>; 2] = Default::default();
             let mut owner = std::collections::HashMap::new();
             for _ in 0..1 + dice.below(8) {
                 let (word, group) = found[dice.below(found.len())];
-                let place = (word.range.end, if word.kind.contains("identifier") { "Yeni".to_owned() } else { "7".to_owned() });
+                let place = place(word);
                 if !sides.iter().flatten().any(|(at, _)| *at == place.0) {
                     let side = *owner.entry(group).or_insert_with(|| dice.below(2));
                     sides[side].push(place);
