@@ -3,14 +3,12 @@ name: sürüm
 on:
   push:
     tags: ["v*"]
-    branches: [main]
 
 permissions:
   contents: write
 
 jobs:
   exe:
-    if: startsWith(github.ref, 'refs/tags/') || github.event.head_commit.message == 'Publish English desktop update v0.1.4'
     runs-on: windows-latest
     defaults:
       run:
@@ -32,12 +30,9 @@ jobs:
           AD: structural-merge.exe
         run: |
           surum=${GITHUB_REF_NAME#v}
-          if [ "$GITHUB_REF_TYPE" = branch ]; then surum=0.1.4; fi
           test "$surum" = "$(grep -m1 '^version' masaustu/Cargo.toml | cut -d'"' -f2)"
           cp "masaustu/target/release/kaynak.exe" "$AD"
           printf '{"surum":"%s","dosya":"%s","boyut":%s,"sha256":"%s"}\n' \
             "$surum" "$AD" "$(stat -c %s "$AD")" "$(sha256sum "$AD" | cut -c1-64)" > surum.json
-          tag="$GITHUB_REF_NAME"
-          if [ "$GITHUB_REF_TYPE" = branch ]; then tag=v0.1.4; fi
-          gh release create "$tag" --target "$GITHUB_SHA" "$AD" surum.json --title "$tag" \
+          gh release create "$GITHUB_REF_NAME" "$AD" surum.json --title "$GITHUB_REF_NAME" \
             --notes "Download $AD and double-click it to run on Windows. No installation required."
