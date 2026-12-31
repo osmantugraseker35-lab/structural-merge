@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kaynak: git çakışmalarını kodun yapısına bakarak çözer</title>
+    <meta name="description" content="Üç sürümü satır satır değil sözdizimi ağacına bakarak birleştiren git aracı. Tarayıcıda deneyin." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffd21f' d='M2 3h18v18H2z'/><path fill='%2340c4e8' d='M12 11h18v18H12z'/><path fill='%2331a35b' d='M12 11h8v10h-8z'/></svg>" />
+    <link rel="stylesheet" href="sayfa.css" />
+  </head>
+  <body>
+    <header>
+      <h1>kaynak</h1>
+      <p>Git iki tarafın değiştirdiği satırda durur. Bu araç satıra değil koda bakar: aynı satırdaki iki ayrı değişikliği, aynı yere eklenen iki işlevi birleştirir.</p>
+      <a href="https://github.com/osmantugraseker35-lab/kaynak">GitHub'da kurulum</a>
+    </header>
+    <main>
+      <div class="secim">
+        <div id="ornekler" role="group" aria-label="Örnekler"></div>
+        <label>Dil <select id="dil"></select></label>
+      </div>
+      <div class="surumler">
+        <section class="bizim">
+          <h2><label for="sol">Bizim</label></h2>
+          <div class="kod"><pre aria-hidden="true"></pre><textarea id="sol" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+        </section>
+        <section>
+          <h2><label for="ata">Ortak ata</label></h2>
+          <div class="kod"><pre aria-hidden="true"></pre><textarea id="ata" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+        </section>
+        <section class="onlarin">
+          <h2><label for="sag">Onların</label></h2>
+          <div class="kod"><pre aria-hidden="true"></pre><textarea id="sag" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+        </section>
+      </div>
+      <div class="sonuclar">
+        <section>
+          <h2>kaynak</h2>
+          <p id="agac-durum" role="status">Yükleniyor</p>
+          <pre id="agac" tabindex="0" aria-label="kaynak'ın sonucu"></pre>
+        </section>
+        <section>
+          <h2>Satır satır, git gibi</h2>
+          <p id="satir-durum"></p>
+          <pre id="satir" tabindex="0" aria-label="Satır satır birleştirmenin sonucu"></pre>
+        </section>
+      </div>
+      <p class="renkler"><mark class="s1">bizim</mark> <mark class="s2">onların</mark> <mark class="s3">ikisinin aynı yaptığı</mark></p>
+    </main>
+    <script type="module" src="sayfa.js"></script>
+  </body>
+</html>

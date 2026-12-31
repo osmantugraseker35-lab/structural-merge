@@ -1,0 +1,20 @@
+[package]
+name = "kaynak-tarayici"
+description = "Birleştirmenin tarayıcıda çalışan hâli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+kaynak-cekirdek = { path = "../cekirdek", default-features = false }
+serde_json = "1"
+
+# Dışa açılan adlar `unsafe(no_mangle)` ister, çalışma alanının yasağı burada geçmez.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

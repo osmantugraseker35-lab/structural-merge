@@ -1,0 +1,277 @@
+@import '@fontsource-variable/recursive/full.css';
+
+:root {
+  color-scheme: light dark;
+  --zemin: light-dark(#ffffff, #121417);
+  --masa: light-dark(#e6e9ee, #1c2026);
+  --yazi: light-dark(#0e1116, #e6e9ee);
+  --soluk: light-dark(#4d5663, #a3adba);
+  --cizgi: light-dark(#a9b2bf, #414956);
+  --bizim: light-dark(#ffe15c, #6a5300);
+  --onlarin: light-dark(#8fe0f7, #0a5468);
+  --ikisi: light-dark(#8fe0a5, #1d6337);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--yazi);
+  font: 1.0625rem/1.5 'Recursive Variable', system-ui, sans-serif;
+}
+
+pre,
+textarea {
+  margin: 0;
+  font: 0.875rem/1.55 'Recursive Variable', ui-monospace, monospace;
+  font-variation-settings: 'MONO' 1;
+  font-feature-settings: 'calt' 0;
+  tab-size: 4;
+  white-space: pre;
+}
+
+header,
+.secim,
+.surumler,
+.sonuclar,
+.renkler {
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 40rem) 1fr;
+  align-items: end;
+  gap: 0.5rem 2.5rem;
+  padding-block: 1.75rem 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 4.25rem);
+  font-weight: 900;
+  font-variation-settings: 'CASL' 1, 'slnt' -8;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+header p {
+  margin: 0;
+}
+
+header a {
+  justify-self: end;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.secim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block: 0.625rem;
+  background: var(--yazi);
+  color: var(--zemin);
+}
+
+#ornekler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover,
+button[aria-pressed='true'] {
+  text-decoration: underline 0.15em;
+  text-underline-offset: 0.35em;
+}
+
+button[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+select {
+  min-height: 2.75rem;
+  margin-left: 0.5rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 0;
+  background: var(--zemin);
+  color: var(--yazi);
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid light-dark(#0b62d6, #7db4ff);
+  outline-offset: 2px;
+}
+
+.secim :focus-visible {
+  outline-color: light-dark(#7db4ff, #0b62d6);
+}
+
+.surumler,
+.sonuclar {
+  display: grid;
+  gap: 0 clamp(1rem, 2.5vw, 2rem);
+}
+
+.surumler {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 1.25rem 2rem;
+}
+
+.sonuclar {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  padding-block: 1.5rem 2rem;
+  background: var(--masa);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.bizim h2 label,
+.onlarin h2 label {
+  padding: 0.05em 0.35em;
+  margin-left: -0.35em;
+}
+
+.bizim h2 label {
+  background: var(--bizim);
+}
+
+.onlarin h2 label {
+  background: var(--onlarin);
+}
+
+.kod {
+  position: relative;
+  display: grid;
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--cizgi);
+}
+
+.kod:focus-within {
+  outline: 3px solid light-dark(#0b62d6, #7db4ff);
+}
+
+.kod > * {
+  grid-area: 1 / 1;
+  min-width: 100%;
+  width: max-content;
+  min-height: 100%;
+  padding: 0.75rem;
+}
+
+.kod textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--yazi);
+  resize: none;
+  overflow: hidden;
+}
+
+/* Yazı textarea'dan, renk arkadaki pre'den görünür. */
+.kod pre {
+  color: transparent;
+}
+
+mark {
+  color: inherit;
+  background: var(--ikisi);
+}
+
+mark.s1,
+.taraf.s1 {
+  background: var(--bizim);
+}
+
+mark.s2,
+.taraf.s2 {
+  background: var(--onlarin);
+}
+
+.sonuclar p {
+  margin: 0 0 0.75rem;
+  color: var(--soluk);
+}
+
+.sonuclar pre {
+  flex: 1;
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--zemin);
+}
+
+.cakisma {
+  width: max-content;
+  min-width: 100%;
+  margin-block: 0.25rem;
+}
+
+.taraf {
+  padding: 0.25rem 0.5rem;
+}
+
+.taraf span {
+  display: block;
+  font-weight: 700;
+  font-variation-settings: 'MONO' 0;
+}
+
+.renkler {
+  margin: 0;
+  padding-block: 1rem 2rem;
+  background: var(--masa);
+}
+
+.renkler mark {
+  margin-right: 0.75rem;
+  padding: 0.1em 0.35em;
+}
+
+@media (max-width: 60rem) {
+  header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  header a {
+    justify-self: start;
+  }
+
+  .surumler,
+  .sonuclar {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+}

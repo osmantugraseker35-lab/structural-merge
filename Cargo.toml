@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["cekirdek", "komut", "olcum"]
+members = ["cekirdek", "komut", "olcum", "tarayici"]
+# Sayfanın verdiği işlevi beklediği için `tarayici` yalnızca wasm olarak derlenir.
+default-members = ["cekirdek", "komut", "olcum"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,6 +16,13 @@ unsafe_code = "deny"
 
 [profile.release]
 lto = "thin"
+
+[profile.tarayici]
+inherits = "release"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
 
 [profile.dev]
 opt-level = 1

@@ -40,13 +40,23 @@ pub fn align(a: &[Node], b: &[Node]) -> Match {
     let mut taken = vec![false; b.len()];
     to.iter().flatten().for_each(|&j: &usize| taken[j] = true);
     for i in 0..a.len() {
-        if to[i].is_some() || !a[i].named || a[i].key.is_some() || !single(a, &a[i]) {
+        if to[i].is_some() || !a[i].named {
             continue;
         }
         let low = to[..i].iter().rev().flatten().next().map_or(0, |j| j + 1);
         let high = to[i + 1..].iter().flatten().next().copied().unwrap_or(b.len());
-        let found = (low..high).find(|&j| !taken[j] && b[j].core().kind == a[i].core().kind && !b[j].core().children.is_empty());
-        if let Some(j) = found.filter(|&j| single(b, &b[j])) {
+        let mut close = (low..high).filter(|&j| !taken[j] && b[j].core().kind == a[i].core().kind && !b[j].core().children.is_empty());
+        let Some(j) = close.next() else { continue };
+        let found = match (&a[i].key, &b[j].key) {
+            (None, None) => single(a, &a[i]) && single(b, &b[j]),
+            // Adı değişmiş bildirim: eski ad yenide, yeni ad eskide yoktur.
+            (Some(old), Some(new)) => {
+                let has = |list: &[Node], key: &String| list.iter().any(|node| node.key.as_ref() == Some(key));
+                close.next().is_none() && !has(b, old) && !has(a, new) && a[i].core().similarity(b[j].core()) >= 0.5
+            }
+            _ => false,
+        };
+        if found {
             to[i] = Some(j);
             taken[j] = true;
         }

@@ -9,8 +9,8 @@ fn split(text: &str) -> Vec<&str> {
 /// Bu kadar farklı satırdan sonra aranmaz, bölüm tümüyle değişmiş sayılır.
 const FAR: isize = 3000;
 
-/// `a`nın her satırının `b`deki karşılığı.
-fn common<'x>(a: &[&'x str], b: &[&'x str]) -> Vec<Option<usize>> {
+/// `a`nın her satırının (ya da sözcüğünün) `b`deki karşılığı.
+pub fn matches<'x>(a: &[&'x str], b: &[&'x str]) -> Vec<Option<usize>> {
     let mut ids: HashMap<&'x str, u32> = HashMap::new();
     let mut number = |line: &&'x str| {
         let next = ids.len() as u32;
@@ -100,7 +100,7 @@ pub enum Hunk<'a> {
 /// Git'in yaptığı birleştirme.
 pub fn merge<'a>(base: &'a str, left: &'a str, right: &'a str) -> Vec<Hunk<'a>> {
     let (b, l, r) = (split(base), split(left), split(right));
-    let (to_left, to_right) = (common(&b, &l), common(&b, &r));
+    let (to_left, to_right) = (matches(&b, &l), matches(&b, &r));
     let mut out: Vec<Hunk> = Vec::new();
     let keep = |lines: &[&'a str], out: &mut Vec<Hunk<'a>>| match out.last_mut() {
         Some(Hunk::Same(last)) => last.extend(lines),
