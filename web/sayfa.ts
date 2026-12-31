@@ -1,5 +1,7 @@
 import { Engine, LANGS, type LangName, type Piece, type Result, type Span } from './motor.ts';
 import { langOf, read, type Work, write } from './catisma.ts';
+import { carry } from './dil.ts';
+import { t } from './metin.ts';
 import { keeper } from './kayitlar.ts';
 import { SAMPLES } from './ornekler.ts';
 import './tema.ts';
@@ -52,18 +54,18 @@ function paint(target: HTMLElement, pieces: Piece[]) {
       if (Array.isArray(piece)) return span(piece);
       const box = document.createElement('div');
       box.className = 'cakisma';
-      box.append(part(1, 'bizim', piece.sol), part(2, 'onların', piece.sag));
+      box.append(part(1, t.ours, piece.sol), part(2, t.theirs, piece.sag));
       return box;
     }),
   );
 }
 
 const count = (pieces: Piece[]) => pieces.filter((piece) => !Array.isArray(piece)).length;
-const left = (n: number) => (n ? `${n} çakışma kaldı` : (document.documentElement.lang === "en" ? "No conflicts" : 'Çakışma yok'));
+const left = (n: number) => t.left(n);
 
 function tell({ agac, neden }: Result): string {
-  if (neden === 'Syntax') return `${left(count(agac))}. Sürümlerden birinin sözdizimi bozuk, satır satır birleştirildi.`;
-  if (neden === 'Check' || neden === 'Larger') return `${left(count(agac))}. Ağaç daha iyisini bulamadı, satır satır sonuç bırakıldı.`;
+  if (neden === 'Syntax') return `${left(count(agac))}. ${t.badSyntax}`;
+  if (neden === 'Check' || neden === 'Larger') return `${left(count(agac))}. ${t.noBetter}`;
   return left(count(agac));
 }
 
@@ -75,7 +77,7 @@ function backdrop(area: HTMLTextAreaElement, spans: Span[]) {
 let turn = 0;
 /** Ekrandaki sonuç, dosyaya yazılacak hâliyle. */
 let merged = '';
-let fileName = 'birlesmis.txt';
+let fileName = t.mergedName;
 
 async function run() {
   const mine = ++turn;
@@ -94,7 +96,7 @@ async function run() {
     find('satir-durum').textContent = left(count(result.satir));
   } catch (error) {
     if (mine !== turn) return;
-    find('agac-durum').textContent = `Çalışmadı: ${error instanceof Error ? error.message : error}. Sayfayı yenileyin.`;
+    find('agac-durum').textContent = t.broke(String(error instanceof Error ? error.message : error));
   }
 }
 
@@ -139,10 +141,10 @@ const kept = keeper<Work>({
   key: 'kaynak',
   extension: '.kaynak.json',
   accept: '',
-  suggest: document.documentElement.lang === 'en' ? 'conflict' : 'çakışma',
+  suggest: t.conflictName,
   current: work,
   open: (opened, name) => {
-    fileName = name.includes('.') && !name.endsWith('.kaynak.json') ? name : 'birlesmis.txt';
+    fileName = name.includes('.') && !name.endsWith('.kaynak.json') ? name : t.mergedName;
     open(opened);
   },
   toFile: (value) => JSON.stringify(value),
@@ -153,7 +155,7 @@ const picker = find<HTMLInputElement>('tek-dosya');
 let wanted: keyof typeof editors = 'left';
 const conflicted = document.createElement('button');
 conflicted.type = 'button';
-conflicted.textContent = (document.documentElement.lang === "en" ? "Open conflicted file" : 'Çakışmalı dosyayı aç');
+conflicted.textContent = t.openConflicted;
 conflicted.addEventListener('click', () => kept.pick());
 find('dosyalar').append(conflicted, ...kept.buttons);
 for (const button of find('dosyalar').children) button.classList.add('kutu');
@@ -180,11 +182,11 @@ const copy = find<HTMLButtonElement>('kopyala');
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(merged);
-    copy.textContent = (document.documentElement.lang === "en" ? "Copied" : 'Kopyalandı');
+    copy.textContent = t.copied;
   } catch {
-    copy.textContent = (document.documentElement.lang === "en" ? "Copy failed" : 'Kopyalanamadı');
+    copy.textContent = t.copyFailed;
   }
-  setTimeout(() => (copy.textContent = 'Sonucu kopyala'), 1500);
+  setTimeout(() => (copy.textContent = t.copyResult), 1500);
 });
 find('indir').addEventListener('click', () => {
   const link = document.createElement('a');
@@ -194,5 +196,6 @@ find('indir').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 
-open(SAMPLES[0]!);
-kept.forget();
+const unfinished = carry<Work>('kaynak-acik', work);
+open(unfinished ?? SAMPLES[0]!);
+if (!unfinished) kept.forget();

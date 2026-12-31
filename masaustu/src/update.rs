@@ -44,7 +44,9 @@ pub fn parse(json: &[u8], name: &str) -> io::Result<Release> {
     let size = value["boyut"].as_u64().ok_or_else(bad)?;
     let release = Release { version: text("surum")?, file: text("dosya")?, size, sha256: text("sha256")? };
     let hex = release.sha256.len() == 64 && release.sha256.bytes().all(|b| b.is_ascii_hexdigit());
-    if release.file != format!("{name}.exe") || numbers(&release.version).is_none() || !hex {
+    // Depo ve exe adları değişti: yeni ad da paketin eski adı da bu programındır.
+    let ours = release.file == format!("{name}.exe") || release.file == concat!(env!("CARGO_PKG_NAME"), ".exe");
+    if !ours || numbers(&release.version).is_none() || !hex {
         return Err(bad());
     }
     Ok(release)
@@ -340,6 +342,15 @@ mod tests {
         let (_, exe) = run("don", "0.2.0", NEW, true);
         assert!(rollback(&exe));
         assert_eq!(fs::read(&exe).unwrap(), b"eski surum");
+    }
+
+    #[test]
+    fn manifest_may_use_the_old_exe_name() {
+        let manifest = |file: &str| format!(r#"{{"surum":"9.0.0","dosya":"{file}","boyut":1,"sha256":"{}"}}"#, "0".repeat(64));
+        let old = concat!(env!("CARGO_PKG_NAME"), ".exe");
+        assert_eq!(parse(manifest(old).as_bytes(), "new-name").unwrap().file, old);
+        assert_eq!(parse(manifest("new-name.exe").as_bytes(), "new-name").unwrap().file, "new-name.exe");
+        assert!(parse(manifest("other.exe").as_bytes(), "new-name").is_err());
     }
 
     #[test]

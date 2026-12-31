@@ -393,7 +393,8 @@ dialog.kayitlar {
   color-scheme: dark;
 }
 
-.tema {
+.tema,
+.dil {
   border: 0;
   border-radius: 0;
   background: none;
@@ -405,7 +406,8 @@ dialog.kayitlar {
   padding: 0;
 }
 
-.tema[hidden] {
+.tema[hidden],
+.dil[hidden] {
   display: none;
 }
 

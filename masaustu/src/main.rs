@@ -9,6 +9,7 @@ mod update;
 use std::borrow::Cow;
 use std::io::Write;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use tao::dpi::LogicalSize;
@@ -57,17 +58,26 @@ fn busy(error: &str) -> bool {
     error.contains("0x8007139F")
 }
 
+/// Sayfanın dili burada bilinmez, ileti iki dilde yazılır.
 fn explain(error: &str) -> String {
-    let reason = if wry::webview_version().is_err() {
-        "Bu program Microsoft Edge WebView2 ister. Windows 11'de hazır gelir, Windows 10'da \
-         https://go.microsoft.com/fwlink/p/?LinkId=2124703 adresinden kurulabilir."
+    const LINK: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+    let (en, tr) = if wry::webview_version().is_err() {
+        (
+            format!("This program needs Microsoft Edge WebView2. Windows 11 includes it; on Windows 10 install it from {LINK}"),
+            format!("Bu program Microsoft Edge WebView2 ister. Windows 11'de hazır gelir, Windows 10'da {LINK} adresinden kurulabilir."),
+        )
     } else if busy(error) {
-        "Program zaten açık ya da arka planda tam kapanmamış olabilir. Pencerelerini kapatıp birkaç saniye \
-         sonra yeniden deneyin; olmazsa bilgisayarı yeniden başlatın."
+        (
+            "The program may already be open, or not fully closed yet. Close its windows and try again in a few seconds; if that fails, restart the computer.".into(),
+            "Program zaten açık ya da arka planda tam kapanmamış olabilir. Pencerelerini kapatıp birkaç saniye sonra yeniden deneyin; olmazsa bilgisayarı yeniden başlatın.".into(),
+        )
     } else {
-        "Beklenmeyen bir sorun çıktı. Bilgisayarı yeniden başlatıp bir daha deneyin."
+        (
+            "Something unexpected went wrong. Restart the computer and try again.".to_string(),
+            "Beklenmeyen bir sorun çıktı. Bilgisayarı yeniden başlatıp bir daha deneyin.".to_string(),
+        )
     };
-    format!("Pencere açılamadı.\n\n{reason}\n\nAyrıntı: {error}")
+    format!("The window could not be opened.\n{en}\n\nPencere açılamadı.\n{tr}\n\n{error}")
 }
 
 fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
@@ -83,6 +93,8 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
             .with_window_icon(Icon::from_resource(1, None).ok())
             .with_inner_size(LogicalSize::new(1280.0, 820.0))
             .build(&event_loop)?;
+        let window = Rc::new(window);
+        let titled = window.clone();
         let origin = format!("http://{NAME}.localhost/");
         let popup_origin = origin.clone();
         let built = WebViewBuilder::new_with_web_context(&mut context)
@@ -116,6 +128,8 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
                 "/')); }"
             ))
             .with_hotkeys_zoom(true)
+            // Pencere adı sayfanın diline uysun: başlığın iki noktadan önceki kısmı.
+            .with_document_title_changed_handler(move |title| titled.set_title(title.split(':').next().unwrap_or(TITLE)))
             .with_navigation_handler(move |url| inside(&url, &origin) || open_outside(&url))
             .with_new_window_req_handler(move |url, _| {
                 if inside(&url, &popup_origin) {
@@ -124,7 +138,7 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
                 open_outside(&url);
                 NewWindowResponse::Deny
             })
-            .build(&window);
+            .build(&*window);
         match built {
             Ok(webview) => break (window, webview),
             Err(error) if busy(&error.to_string()) && attempt < 20 => attempt += 1,

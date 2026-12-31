@@ -1,4 +1,24 @@
-# kaynak
+# Structural Merge
+
+[Türkçe](#türkçe-kaynak)
+
+A git merge driver that resolves conflicts by looking at the structure of the code instead of its lines. When two people change different arguments on one line, add different functions in the same place, or one moves a function the other edits, git stops and kaynak merges. It knows JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust and JSON. [Try it in the browser](https://osmantugraseker35-lab.github.io/structural-merge/).
+
+```sh
+cargo install --git https://github.com/osmantugraseker35-lab/structural-merge kaynak
+kaynak kur     # use it for merges in this repository
+kaynak coz     # or resolve the conflicts of a merge in progress
+```
+
+On 1,503 files that git left conflicted in 10 open source repositories not looked at during development, it resolved 737, and 630 of those match what the person committed that day. mergiraf 0.20 resolved 739 with 595 matching.
+
+## Download
+
+If you use the old `kaynak.exe`, it cannot update itself: download `structural-merge.exe` once by hand. Your saved data stays.
+
+[structural-merge.exe](https://github.com/osmantugraseker35-lab/structural-merge/releases/latest/download/structural-merge.exe) for Windows runs the same page as the browser demo, no installation. It is unsigned, so Windows warns on first launch: "More info", then "Run anyway". It needs WebView2, which Windows 11 includes, and checks GitHub for an update once at each launch.
+
+## Türkçe: kaynak
 
 Git çakışmalarını satırlara değil kodun yapısına bakarak çözen birleştirme aracı. İki kişi aynı satırdaki iki ayrı argümanı değiştirdiğinde, aynı yere iki ayrı işlev eklediğinde ya da biri işlevi taşırken öteki içini düzelttiğinde git durur, kaynak birleştirir. Rust ile yazıldı, `git merge`, `rebase` ve `cherry-pick` sırasında kendiliğinden çalışır.
 
@@ -12,6 +32,8 @@ JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust ve JSON tanır. Öbür d
 
 ## İndir
 
+Eski `kaynak.exe` dosyasını kullanıyorsan kendini güncelleyemez: `structural-merge.exe` dosyasını bir kez elle indir. Kayıtların durur.
+
 Windows için [structural-merge.exe](https://github.com/osmantugraseker35-lab/structural-merge/releases/latest/download/structural-merge.exe): indirip çift tıkla, kurulum istemez. Deneme sayfasının aynısıdır.
 
 Exe imzasız olduğu için Windows ilk açılışta uyarır: "Ek bilgi", sonra "Yine de çalıştır". WebView2 ister, Windows 11'de hazır gelir. Her açılışta bir kez yeni sürüm için GitHub'a bakar.
@@ -21,7 +43,7 @@ Exe imzasız olduğu için Windows ilk açılışta uyarır: "Ek bilgi", sonra "
 Rust 1.98 ya da yenisi ve bir C derleyicisi gerekir.
 
 ```
-cargo install --git https://github.com/osmantugraseker35-lab/kaynak kaynak
+cargo install --git https://github.com/osmantugraseker35-lab/structural-merge kaynak
 ```
 
 ```
@@ -84,22 +106,6 @@ Dosyaların yarısı 15 milisaniyeden kısa sürüyor. En uzunu webpack'in üret
 - Bir taraf bütün dosyanın girintisini değiştirdiyse ötekinin eklediği satırlar eski girintisiyle kalır.
 - Üç sürümden birinin sözdizimi bozuksa ya da dosya 4 MB'tan büyükse git'in sonucu kalır.
 - `package-lock.json` bilerek dışarıda, onu birleştirmek yerine yeniden üretmek gerekir.
-
-## English
-
-A git merge driver that resolves conflicts by looking at the structure of the code instead of its lines. When two people change different arguments on one line, add different functions in the same place, or one moves a function the other edits, git stops and kaynak merges. It knows JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust and JSON. [Try it in the browser](https://osmantugraseker35-lab.github.io/structural-merge/).
-
-```sh
-cargo install --git https://github.com/osmantugraseker35-lab/kaynak kaynak
-kaynak kur     # use it for merges in this repository
-kaynak coz     # or resolve the conflicts of a merge in progress
-```
-
-On 1,503 files that git left conflicted in 10 open source repositories not looked at during development, it resolved 737, and 630 of those match what the person committed that day. mergiraf 0.20 resolved 739 with 595 matching.
-
-### Download
-
-[structural-merge.exe](https://github.com/osmantugraseker35-lab/structural-merge/releases/latest/download/structural-merge.exe) for Windows runs the same page as the browser demo, no installation. It is unsigned, so Windows warns on first launch: "More info", then "Run anyway". It needs WebView2, which Windows 11 includes, and checks GitHub for an update once at each launch.
 
 ## Geliştirme
 

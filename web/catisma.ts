@@ -1,3 +1,4 @@
+import { t } from './metin.ts';
 import { LANGS, type LangName } from './motor.ts';
 
 export interface Work {
@@ -27,16 +28,16 @@ export function sides(text: string): Omit<Work, 'lang'> {
     else if (part) out[part] += line;
     else for (const side of ['left', 'base', 'right'] as const) out[side] += line;
   }
-  if (count === 0) throw new Error('Dosyada çakışma işareti (<<<<<<<) yok. Üç sürümü ayrı ayrı açmak için başlıklarının yanındaki “Dosya aç” düğmelerini kullan.');
-  if (part) throw new Error('Dosyadaki son çakışma kapanmıyor, >>>>>>> satırı eksik.');
-  if (bases < count) throw new Error('Dosyada ortak ata yok. Önce “git checkout --conflict=diff3 dosya” çalıştır, sonra dosyayı yeniden aç.');
+  if (count === 0) throw new Error(t.noMarkers);
+  if (part) throw new Error(t.unclosed);
+  if (bases < count) throw new Error(t.noBase);
   return out;
 }
 
 export function read(text: string, name: string, lang: LangName): Work {
   if (name.endsWith('.kaynak.json')) {
     const work = JSON.parse(text) as Work;
-    if (!(work.lang in LANGS) || [work.left, work.base, work.right].some((each) => typeof each !== 'string')) throw new Error('Bu dosya kaynak kaydı değil.');
+    if (!(work.lang in LANGS) || [work.left, work.base, work.right].some((each) => typeof each !== 'string')) throw new Error(t.notSave);
     return work;
   }
   return { lang: langOf(name) ?? lang, ...sides(text) };
@@ -44,5 +45,5 @@ export function read(text: string, name: string, lang: LangName): Work {
 
 export function write(pieces: ([number, string] | { sol: string; sag: string })[]): string {
   const closed = (text: string) => (text && !text.endsWith('\n') ? `${text}\n` : text);
-  return pieces.map((piece) => (Array.isArray(piece) ? piece[1] : `<<<<<<< bizim\n${closed(piece.sol)}=======\n${closed(piece.sag)}>>>>>>> onların\n`)).join('');
+  return pieces.map((piece) => (Array.isArray(piece) ? piece[1] : `<<<<<<< ${t.ours}\n${closed(piece.sol)}=======\n${closed(piece.sag)}>>>>>>> ${t.theirs}\n`)).join('');
 }

@@ -1,136 +1,77 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Structural Merge</title>
-    <meta name="description" content="Üç sürümü satır satır değil sözdizimi ağacına bakarak birleştiren git aracı. Tarayıcıda deneyin." />
-    <link rel="canonical" href="https://osmantugraseker35-lab.github.io/kaynak/" />
+    <title data-t="title">Structural Merge: resolves git conflicts by code structure</title>
+    <meta name="description" content="A git merge tool that combines three versions by their syntax tree, not line by line. Try it in your browser." data-t-attr="content:description" />
+    <link rel="canonical" href="https://osmantugraseker35-lab.github.io/structural-merge/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="kaynak: git çakışmalarını kodun yapısına bakarak çözer" />
-    <meta property="og:description" content="Üç sürümü satır satır değil sözdizimi ağacına bakarak birleştiren git aracı. Tarayıcıda deneyin." />
-    <meta property="og:url" content="https://osmantugraseker35-lab.github.io/kaynak/" />
-    <meta property="og:image" content="https://raw.githubusercontent.com/osmantugraseker35-lab/kaynak/main/docs/paylasim.jpg" />
+    <meta property="og:title" content="Structural Merge: resolves git conflicts by code structure" />
+    <meta property="og:description" content="A git merge tool that combines three versions by their syntax tree, not line by line. Try it in your browser." />
+    <meta property="og:url" content="https://osmantugraseker35-lab.github.io/structural-merge/" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/osmantugraseker35-lab/structural-merge/main/docs/paylasim.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffd21f' d='M2 3h18v18H2z'/><path fill='%2340c4e8' d='M12 11h18v18H12z'/><path fill='%2331a35b' d='M12 11h8v10h-8z'/></svg>" />
     <script>try { const t = localStorage.getItem('kaynak-tema'); if (t === 'koyu' || t === 'acik') document.documentElement.dataset.tema = t; } catch {}</script>
+    <script>try { var k = 'structural-merge:language', q = new URLSearchParams(location.search).get('lang'); if (q === 'tr' || q === 'en') localStorage.setItem(k, q); else q = localStorage.getItem(k); } catch (e) {} if (q === 'tr') { document.documentElement.lang = 'tr'; document.documentElement.classList.add('bekle'); setTimeout(function () { document.documentElement.classList.add('hazir'); }, 3000); }</script>
+    <style>.bekle:not(.hazir) body { visibility: hidden; }</style>
     <link rel="stylesheet" href="sayfa.css" />
   </head>
   <body>
     <header>
-      <h1>kaynak</h1>
-      <p>Git iki tarafın değiştirdiği satırda durur. Bu araç satıra değil koda bakar: aynı satırdaki iki ayrı değişikliği, aynı yere eklenen iki işlevi birleştirir.</p>
+      <h1 data-t="name">Structural Merge</h1>
+      <p data-t="intro">Git stops at a line both sides changed. This tool looks at the code instead of the line: it merges two separate edits on one line, and two functions added at the same spot.</p>
       <nav>
-        <a href="https://github.com/osmantugraseker35-lab/kaynak">GitHub'da kurulum</a>
-        <button type="button" class="tema" data-anahtar="kaynak-tema" data-koyu="Koyu tema" data-acik="Açık tema" hidden></button>
+        <a href="https://github.com/osmantugraseker35-lab/structural-merge" data-t="install">Install from GitHub</a>
+        <button type="button" class="tema" data-anahtar="kaynak-tema" data-koyu="Dark theme" data-acik="Light theme" data-t-attr="data-koyu:dark;data-acik:light" hidden></button>
+        <button type="button" class="dil" data-anahtar="structural-merge:language" lang="tr" hidden>Türkçe</button>
       </nav>
     </header>
     <main>
       <div class="secim">
-        <div id="ornekler" role="group" aria-label="Örnekler"></div>
-        <label>Dil <select id="dil"></select></label>
+        <div id="ornekler" role="group" aria-label="Examples" data-t-attr="aria-label:examples"></div>
+        <label><span data-t="codeLanguage">Language</span> <select id="dil"></select></label>
       </div>
       <div class="dosyalar">
-        <p>Kendi çakışman için git'in bıraktığı dosyayı aç ya da üç sürümü aşağıya yapıştır. Hiçbiri bilgisayarından çıkmaz.</p>
+        <p data-t="yourFiles">For your own conflict, open the file git left behind, or paste the three versions below. Nothing leaves your computer.</p>
         <div id="dosyalar"></div>
       </div>
       <input type="file" id="tek-dosya" hidden />
       <div class="surumler">
         <section class="bizim">
-          <div class="ust"><h2><label for="sol">Bizim</label></h2><button type="button" class="kutu" data-ac="sol" aria-label="Bizim: dosya aç">Dosya aç</button></div>
+          <div class="ust"><h2><label for="sol" data-t="oursHead">Ours</label></h2><button type="button" class="kutu" data-ac="sol" aria-label="Ours: open file" data-t="openFile" data-t-attr="aria-label:solOpen">Open file</button></div>
           <div class="kod"><pre aria-hidden="true"></pre><textarea id="sol" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
         </section>
         <section>
-          <div class="ust"><h2><label for="ata">Ortak ata</label></h2><button type="button" class="kutu" data-ac="ata" aria-label="Ortak ata: dosya aç">Dosya aç</button></div>
+          <div class="ust"><h2><label for="ata" data-t="baseHead">Base</label></h2><button type="button" class="kutu" data-ac="ata" aria-label="Base: open file" data-t="openFile" data-t-attr="aria-label:ataOpen">Open file</button></div>
           <div class="kod"><pre aria-hidden="true"></pre><textarea id="ata" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
         </section>
         <section class="onlarin">
-          <div class="ust"><h2><label for="sag">Onların</label></h2><button type="button" class="kutu" data-ac="sag" aria-label="Onların: dosya aç">Dosya aç</button></div>
+          <div class="ust"><h2><label for="sag" data-t="theirsHead">Theirs</label></h2><button type="button" class="kutu" data-ac="sag" aria-label="Theirs: open file" data-t="openFile" data-t-attr="aria-label:sagOpen">Open file</button></div>
           <div class="kod"><pre aria-hidden="true"></pre><textarea id="sag" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
         </section>
       </div>
       <div class="sonuclar">
         <section>
-          <h2>kaynak</h2>
-          <p id="agac-durum" role="status">Yükleniyor</p>
-          <pre id="agac" tabindex="0" aria-label="kaynak'ın sonucu"></pre>
+          <h2 data-t="name">Structural Merge</h2>
+          <p id="agac-durum" role="status" data-t="loading">Loading</p>
+          <pre id="agac" tabindex="0" aria-label="Structural merge result" data-t-attr="aria-label:treeResult"></pre>
           <div class="isler">
-            <button type="button" class="kutu" id="kopyala">Sonucu kopyala</button>
-            <button type="button" class="kutu" id="indir">Sonucu indir</button>
+            <button type="button" class="kutu" id="kopyala" data-t="copyResult">Copy result</button>
+            <button type="button" class="kutu" id="indir" data-t="download">Download result</button>
           </div>
         </section>
         <section>
-          <h2>Satır satır, git gibi</h2>
+          <h2 data-t="lineByLine">Line by line, like git</h2>
           <p id="satir-durum"></p>
-          <pre id="satir" tabindex="0" aria-label="Satır satır birleştirmenin sonucu"></pre>
+          <pre id="satir" tabindex="0" aria-label="Line-by-line merge result" data-t-attr="aria-label:lineResult"></pre>
         </section>
       </div>
-      <p class="renkler"><mark class="s1">bizim</mark> <mark class="s2">onların</mark> <mark class="s3">ikisinin aynı yaptığı</mark></p>
+      <p class="renkler"><mark class="s1" data-t="ours">ours</mark> <mark class="s2" data-t="theirs">theirs</mark> <mark class="s3" data-t="both">same change on both sides</mark></p>
     </main>
     <script type="module" src="sayfa.js"></script>
-  <script>
-(() => {
-    const key = 'structural-merge:language';
-    const url = new URL(location.href);
-    const requested = url.searchParams.get('lang');
-    let saved;
-    try { saved = localStorage.getItem(key); } catch {}
-    const lang = (requested === 'en' || requested === 'tr' ? requested : saved) === 'tr' ? 'tr' : 'en';
-    document.documentElement.lang = lang;
-    const labels = {
-  "kaynak: git çakışmalarını kodun yapısına bakarak çözer": "Structural Merge",
-  "kaynak": "Structural Merge",
-  "Git iki tarafın değiştirdiği satırda durur. Bu araç satıra değil koda bakar: aynı satırdaki iki ayrı değişikliği, aynı yere eklenen iki işlevi birleştirir.": "Resolve Git conflicts by comparing code structure. Merge independent edits on one line or functions added at the same location.",
-  "GitHub'da kurulum": "Setup on GitHub",
-  "Dil": "Language",
-  "Kendi çakışman için git'in bıraktığı dosyayı aç ya da üç sürümü aşağıya yapıştır. Hiçbiri bilgisayarından çıkmaz.": "Open a file with Git conflict markers or paste all three versions below. Your code stays on your device.",
-  "Bizim": "Ours",
-  "Dosya aç": "Open file",
-  "Ortak ata": "Common ancestor",
-  "Onların": "Theirs",
-  "Yükleniyor": "Loading",
-  "Sonucu kopyala": "Copy result",
-  "Sonucu indir": "Download result",
-  "Satır satır, git gibi": "Line by line, like Git",
-  "bizim": "ours",
-  "onların": "theirs",
-  "ikisinin aynı yaptığı": "identical edits",
-  "Örnekler": "Examples",
-  "Koyu tema": "Dark theme",
-  "Açık tema": "Light theme"
-};
-    if (lang === 'en') {
-      const translate = value => {
-        const text = value.trim();
-        return Object.hasOwn(labels, text) ? value.replace(text, () => labels[text]) : value;
-      };
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (!node.parentElement.closest('script,style,pre,code,textarea,[contenteditable]')) node.data = translate(node.data);
-      }
-      for (const attr of ['aria-label','title','placeholder','data-koyu','data-acik']) {
-        for (const el of document.querySelectorAll('[' + attr + ']')) el.setAttribute(attr, translate(el.getAttribute(attr)));
-      }
-    }
-    const theme = document.querySelector('#tema, button.tema, #theme');
-    if (!theme) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = theme.classList.contains('plain') ? 'plain' : 'language-switch';
-    button.textContent = lang === 'en' ? 'Türkçe' : 'English';
-    button.lang = lang === 'en' ? 'tr' : 'en';
-    button.onclick = () => {
-      const next = button.lang;
-      try { localStorage.setItem(key, next); } catch {}
-      const current = new URL(location.href);
-      current.searchParams.set('lang', next);
-      location.assign(current.href);
-    };
-    theme.before(button);
-  })();
-</script>
-</body>
+  </body>
 </html>

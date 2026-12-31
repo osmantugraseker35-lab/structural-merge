@@ -1,3 +1,4 @@
+import { lang } from './metin.ts';
 import type { LangName } from './motor.ts';
 
 export interface Sample {
@@ -8,7 +9,7 @@ export interface Sample {
   right: string;
 }
 
-export const SAMPLES: Sample[] = [
+const TR: Sample[] = [
   {
     name: 'İkisi de ekledi',
     lang: 'typescript',
@@ -189,3 +190,187 @@ function ortalama(sayilar) {
 `,
   },
 ];
+
+const EN: Sample[] = [
+  {
+    name: 'Both added',
+    lang: 'typescript',
+    base: `import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class Cart {
+  private lines: Line[] = [];
+
+  add(line: Line) {
+    this.lines.push(line);
+  }
+}
+`,
+    left: `import { Injectable, Logger } from '@nestjs/common';
+
+@Injectable()
+export class Cart {
+  private lines: Line[] = [];
+
+  add(line: Line) {
+    this.lines.push(line);
+  }
+
+  clear() {
+    this.lines = [];
+  }
+}
+`,
+    right: `import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class Cart {
+  private lines: Line[] = [];
+
+  add(line: Line) {
+    this.lines.push(line);
+  }
+
+  find(code: string) {
+    const line = this.lines.find((l) => l.code === code);
+    if (!line) throw new NotFoundException(code);
+    return line;
+  }
+}
+`,
+  },
+  {
+    name: 'Same line',
+    lang: 'python',
+    base: `def read(path, sep=";"):
+    with open(path) as file:
+        return list(csv.reader(file, delimiter=sep))
+`,
+    left: `def read(path, sep=";", encoding="utf-8"):
+    with open(path, encoding=encoding) as file:
+        return list(csv.reader(file, delimiter=sep, strict=True))
+`,
+    right: `def rows(path, sep=";"):
+    with open(path, newline="") as source:
+        return list(csv.reader(source, delimiter=sep))
+`,
+  },
+  {
+    name: 'Moved',
+    lang: 'javascript',
+    base: `function sum(numbers) {
+  let total = 0;
+  for (const n of numbers) total += n;
+  return total;
+}
+
+function average(numbers) {
+  return sum(numbers) / numbers.length;
+}
+`,
+    left: `function average(numbers) {
+  return sum(numbers) / numbers.length;
+}
+
+function sum(numbers) {
+  let total = 0;
+  for (const n of numbers) total += n;
+  return total;
+}
+`,
+    right: `function sum(numbers) {
+  let total = 0;
+  for (const n of numbers) total += Number(n);
+  return total;
+}
+
+function average(numbers) {
+  if (numbers.length === 0) return 0;
+  return sum(numbers) / numbers.length;
+}
+`,
+  },
+  {
+    name: 'Reformatted',
+    lang: 'java',
+    base: `class Account {
+    void deposit(BigDecimal amount) {
+        ledger.write(id, amount, LocalDate.now(), "deposit");
+    }
+}
+`,
+    left: `class Account {
+    void deposit(BigDecimal amount) {
+        ledger.write(
+            id,
+            amount,
+            LocalDate.now(),
+            "deposit"
+        );
+    }
+}
+`,
+    right: `class Account {
+    void deposit(BigDecimal amount) {
+        ledger.write(id, amount, clock.today(), "deposit");
+    }
+}
+`,
+  },
+  {
+    name: 'package.json',
+    lang: 'json',
+    base: `{
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
+`,
+    left: `{
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "zod": "^4.1.5"
+  }
+}
+`,
+    right: `{
+  "scripts": {
+    "test": "node --test",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "express": "^5.2.0",
+    "pg": "^8.16.0"
+  }
+}
+`,
+  },
+  {
+    name: 'Real conflict',
+    lang: 'go',
+    base: `func Connect(addr string) (*Conn, error) {
+	wait := 5 * time.Second
+	return dial(addr, wait, 3)
+}
+`,
+    left: `func Connect(addr string) (*Conn, error) {
+	wait := 10 * time.Second
+	return dial(addr, wait, 5)
+}
+`,
+    right: `func Connect(ctx context.Context, addr string) (*Conn, error) {
+	wait := 30 * time.Second
+	return dial(addr, wait, 3)
+}
+`,
+  },
+];
+
+export const SAMPLES = lang === 'tr' ? TR : EN;
