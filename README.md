@@ -4,7 +4,7 @@ Git çakışmalarını satırlara değil kodun yapısına bakarak çözen birle�
 
 *[English summary below](#english)*
 
-**[Tarayıcıda dene](https://osmantugraseker35-lab.github.io/kaynak/)**
+**[Tarayıcıda dene](https://osmantugraseker35-lab.github.io/structural-merge/)**
 
 ![Deneme sayfası](docs/sayfa.png)
 
@@ -12,7 +12,7 @@ JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust ve JSON tanır. Öbür d
 
 ## İndir
 
-Windows için [kaynak.exe](https://github.com/osmantugraseker35-lab/kaynak/releases/latest/download/kaynak.exe): indirip çift tıkla, kurulum istemez. Deneme sayfasının aynısıdır.
+Windows için [structural-merge.exe](https://github.com/osmantugraseker35-lab/structural-merge/releases/latest/download/structural-merge.exe): indirip çift tıkla, kurulum istemez. Deneme sayfasının aynısıdır.
 
 Exe imzasız olduğu için Windows ilk açılışta uyarır: "Ek bilgi", sonra "Yine de çalıştır". WebView2 ister, Windows 11'de hazır gelir. Her açılışta bir kez yeni sürüm için GitHub'a bakar.
 
@@ -87,7 +87,7 @@ Dosyaların yarısı 15 milisaniyeden kısa sürüyor. En uzunu webpack'in üret
 
 ## English
 
-A git merge driver that resolves conflicts by looking at the structure of the code instead of its lines. When two people change different arguments on one line, add different functions in the same place, or one moves a function the other edits, git stops and kaynak merges. It knows JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust and JSON. [Try it in the browser](https://osmantugraseker35-lab.github.io/kaynak/).
+A git merge driver that resolves conflicts by looking at the structure of the code instead of its lines. When two people change different arguments on one line, add different functions in the same place, or one moves a function the other edits, git stops and kaynak merges. It knows JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust and JSON. [Try it in the browser](https://osmantugraseker35-lab.github.io/structural-merge/).
 
 ```sh
 cargo install --git https://github.com/osmantugraseker35-lab/kaynak kaynak
@@ -99,7 +99,7 @@ On 1,503 files that git left conflicted in 10 open source repositories not looke
 
 ### Download
 
-[kaynak.exe](https://github.com/osmantugraseker35-lab/kaynak/releases/latest/download/kaynak.exe) for Windows runs the same page as the browser demo, no installation. It is unsigned, so Windows warns on first launch: "More info", then "Run anyway". It needs WebView2, which Windows 11 includes, and checks GitHub for an update once at each launch.
+[structural-merge.exe](https://github.com/osmantugraseker35-lab/structural-merge/releases/latest/download/structural-merge.exe) for Windows runs the same page as the browser demo, no installation. It is unsigned, so Windows warns on first launch: "More info", then "Run anyway". It needs WebView2, which Windows 11 includes, and checks GitHub for an update once at each launch.
 
 ## Geliştirme
 
