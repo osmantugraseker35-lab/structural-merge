@@ -59,7 +59,7 @@ function paint(target: HTMLElement, pieces: Piece[]) {
 }
 
 const count = (pieces: Piece[]) => pieces.filter((piece) => !Array.isArray(piece)).length;
-const left = (n: number) => (n ? `${n} çakışma kaldı` : 'Çakışma yok');
+const left = (n: number) => (n ? `${n} çakışma kaldı` : (document.documentElement.lang === "en" ? "No conflicts" : 'Çakışma yok'));
 
 function tell({ agac, neden }: Result): string {
   if (neden === 'Syntax') return `${left(count(agac))}. Sürümlerden birinin sözdizimi bozuk, satır satır birleştirildi.`;
@@ -153,7 +153,7 @@ const picker = find<HTMLInputElement>('tek-dosya');
 let wanted: keyof typeof editors = 'left';
 const conflicted = document.createElement('button');
 conflicted.type = 'button';
-conflicted.textContent = 'Çakışmalı dosyayı aç';
+conflicted.textContent = (document.documentElement.lang === "en" ? "Open conflicted file" : 'Çakışmalı dosyayı aç');
 conflicted.addEventListener('click', () => kept.pick());
 find('dosyalar').append(conflicted, ...kept.buttons);
 for (const button of find('dosyalar').children) button.classList.add('kutu');
@@ -180,9 +180,9 @@ const copy = find<HTMLButtonElement>('kopyala');
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(merged);
-    copy.textContent = 'Kopyalandı';
+    copy.textContent = (document.documentElement.lang === "en" ? "Copied" : 'Kopyalandı');
   } catch {
-    copy.textContent = 'Kopyalanamadı';
+    copy.textContent = (document.documentElement.lang === "en" ? "Copy failed" : 'Kopyalanamadı');
   }
   setTimeout(() => (copy.textContent = 'Sonucu kopyala'), 1500);
 });

@@ -112,7 +112,7 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
                 "navigator.clipboard.writeText = (text) => write(String(text).replace(/^http:\\/\\/",
                 env!("CARGO_PKG_NAME"),
                 "\\.localhost\\/(index\\.html)?/, 'https://osmantugraseker35-lab.github.io/",
-                env!("CARGO_PKG_NAME"),
+                "structural-merge",
                 "/')); }"
             ))
             .with_hotkeys_zoom(true)
@@ -137,9 +137,9 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     // Güncellemeye her açılışta bir kez, arayüzü bekletmeden ve sessizce bakılır.
     if let Some(exe) = exe {
         std::thread::spawn(move || {
-            update::cleanup(NAME, &exe);
+            update::cleanup("structural-merge", &exe);
             let mut fetch = |url: &str, sink: &mut dyn Write| net::get(url, sink);
-            let _ = update::update(NAME, &exe, env!("CARGO_PKG_VERSION"), &mut fetch, &update::starts);
+            let _ = update::update("structural-merge", &exe, env!("CARGO_PKG_VERSION"), &mut fetch, &update::starts);
         });
     }
 

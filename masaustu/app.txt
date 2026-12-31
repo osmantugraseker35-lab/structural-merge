@@ -1,2 +1,2 @@
-kaynak
+Structural Merge
 ../web/dist
