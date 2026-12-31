@@ -60,7 +60,12 @@ pub fn install(global: bool) -> Result<(), Failure> {
     let program = std::env::current_exe().map_err(|error| error.to_string())?;
     let program = program.to_string_lossy().replace('\\', "/").replace('\'', r"'\''");
     git::run(&["config", scope, "merge.kaynak.name", "kodun yapısına bakan birleştirme"])?;
-    git::run(&["config", scope, "merge.kaynak.driver", &format!("'{program}' surucu %O %A %B %L %P %S %X %Y")])?;
+    // Program silinmişse ya da dosyayı okuyamadıysa git dosyayı işaretsiz, yalnızca bizim hâliyle bırakırdı.
+    let driver = format!(
+        "'{program}' surucu %O %A %B %L %P %S %X %Y; s=$?; test $s -lt 2 && exit $s; \
+         git merge-file --marker-size=%L -L %X -L %S -L %Y %A %O %B"
+    );
+    git::run(&["config", scope, "merge.kaynak.driver", &driver])?;
     save(&path, &text)?;
     println!("Kuruldu: {}", path.display());
     Ok(())

@@ -83,6 +83,39 @@ fn git_calls_the_driver() {
 }
 
 #[test]
+fn deleted_program_leaves_markers() {
+    let repo = Repo::new("silinen");
+    let copy = repo.0.join(".git/kaynak'ın kopyası.exe");
+    std::fs::copy(PROGRAM, &copy).unwrap();
+    assert!(repo.run(copy.to_str().unwrap(), &["kur"]).status.success());
+    std::fs::remove_file(&copy).unwrap();
+    assert_eq!(repo.run("git", &["merge", "sag"]).status.code(), Some(1));
+    assert!(repo.text().contains("<<<<<<< HEAD\n") && repo.text().contains(">>>>>>> sag\n"), "{}", repo.text());
+
+    std::fs::copy(PROGRAM, &copy).unwrap();
+    repo.git(&["merge", "--abort"]);
+    repo.git(&["merge", "-q", "sag", "-m", "birleşti"]);
+    assert_eq!(repo.text(), MERGED);
+}
+
+#[test]
+fn text_in_another_encoding_is_left_to_git() {
+    let repo = Repo::new("kodlama");
+    let commit = |text: &[u8]| {
+        std::fs::write(repo.file(), text).unwrap();
+        repo.git(&["commit", "-qam", "latin1"]);
+    };
+    commit(b"// \xfe\nf(1);\n");
+    repo.git(&["checkout", "-q", "-b", "diger"]);
+    commit(b"// \xfe\nf(2);\n");
+    repo.git(&["checkout", "-q", "ana"]);
+    commit(b"// \xfe\nf(3);\n");
+    repo.run(PROGRAM, &["kur"]);
+    assert_eq!(repo.run("git", &["merge", "diger"]).status.code(), Some(1));
+    assert_eq!(std::fs::read(repo.file()).unwrap(), b"// \xfe\n<<<<<<< HEAD\nf(3);\n=======\nf(2);\n>>>>>>> diger\n");
+}
+
+#[test]
 fn conflicts_left_by_git_are_resolved() {
     let repo = Repo::new("coz");
     repo.run("git", &["merge", "sag"]);

@@ -181,7 +181,7 @@ fn judge(lang: &Lang, text: &str, human: &str) -> Verdict {
 /// Git'in kendi sonucu.
 fn plain(folder: &Path, texts: &[String; 4]) -> Vec<Piece> {
     std::fs::create_dir_all(folder).unwrap();
-    let files = ["ata", "sol", "sag"].map(|name| folder.join(name));
+    let files = ["ata.txt", "sol.txt", "sag.txt"].map(|name| folder.join(name));
     files.iter().zip(texts).for_each(|(file, text)| std::fs::write(file, text).unwrap());
     let args = ["merge-file", "-p", "--diff3", "--diff-algorithm=histogram", "--marker-size=60"];
     let out = Command::new("git").args(args).args([&files[1], &files[0], &files[2]]).stderr(Stdio::null()).output().unwrap();

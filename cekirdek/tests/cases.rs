@@ -60,6 +60,22 @@ fn same_line_changes() {
 }
 
 #[test]
+fn arguments_depend_on_the_callee() {
+    let (text, _) = run("a.js", "p.f(p, a);\n", "p.f(...a);\n", "p.f.f(p, a);\n");
+    assert_eq!(text, "<<<<<<< sol\np.f(...a);\n=======\np.f.f(p, a);\n>>>>>>> sağ\n");
+    check("a.js", "f(a);\n", "g(a);\n", "f(b);\n", "g(b);\n");
+    check("a.js", "x.f(a).g(b);\n", "x.f(a, 1).g(b);\n", "x.f(a).g(b, 2);\n", "x.f(a, 1).g(b, 2);\n");
+}
+
+#[test]
+fn numbers_in_a_list_are_one_value() {
+    let (text, _) = run("a.py", "v = (3, 0, 1)\n", "v = (3, 1, 0, 'a1')\n", "v = (3, 0, 2)\n");
+    assert_eq!(text, "<<<<<<< sol\nv = (3, 1, 0, 'a1')\n=======\nv = (3, 0, 2)\n>>>>>>> sağ\n");
+    check("a.py", "f(1, 2)\n", "f(0, 2)\n", "f(1, 3)\n", "f(0, 3)\n");
+    check("a.json", "{\"a\": [1, \"x\"]}\n", "{\"a\": [2, \"x\"]}\n", "{\"a\": [1, \"y\"]}\n", "{\"a\": [2, \"y\"]}\n");
+}
+
+#[test]
 fn trailing_commas() {
     check(
         "a.js",

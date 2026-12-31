@@ -140,7 +140,40 @@ fn by_lines(base: &str, left: &str, right: &str, keep: bool) -> Out {
     out
 }
 
+/// Sayı listesi tek bir değerdir (sürüm, renk, nokta): iki tarafın değiştirdiği sayılardan üçüncü bir değer çıkmaz.
+fn numbers(sources: [&str; 3], nodes: [&Node; 3]) -> bool {
+    if ARGUMENTS.contains(&nodes[B].kind) {
+        return false;
+    }
+    let [b, l, r] = [B, L, R].map(|v| {
+        let elements = nodes[v].children.iter().filter(|node| node.element);
+        elements.map(|node| &sources[v][node.core().range.clone()]).collect::<Vec<_>>()
+    });
+    let number = |text: &str| text.trim_start_matches('-').starts_with(|c: char| c.is_ascii_digit());
+    let changed = |side: &[&str]| b.iter().zip(side).any(|(old, new)| number(old) && old != new);
+    changed(&l) && changed(&r)
+}
+
 /// Aynı ad, sürümlerin hiçbirinde olmadığı kadar çok geçiyor.
+const ARGUMENTS: [&str; 2] = ["arguments", "argument_list"];
+
+/// Argüman sayısı çağrılan işleve bağlıdır: bir taraf birini, öteki taraf ötekini değiştirdiyse sonuç tahmin olur.
+fn misfit(nodes: [&Node; 3]) -> bool {
+    fn names(nodes: &[Node], out: &mut Vec<u64>) {
+        for node in nodes.iter().filter(|node| !ARGUMENTS.contains(&node.kind)) {
+            if node.children.is_empty() { out.push(node.hash) } else { names(&node.children, out) }
+        }
+    }
+    let calls = nodes.map(|node| {
+        let (last, callee) = node.children.split_last().filter(|(last, _)| ARGUMENTS.contains(&last.kind))?;
+        let mut out = Vec::new();
+        names(callee, &mut out);
+        Some((out, last.children.iter().filter(|node| node.element).count()))
+    });
+    let [Some(b), Some(l), Some(r)] = calls else { return false };
+    l.0 != b.0 && r.0 == b.0 && r.1 != b.1 || r.0 != b.0 && l.0 == b.0 && l.1 != b.1
+}
+
 fn doubled(items: &[Item], rows: &[Row; 3]) -> bool {
     fn count<'x>(nodes: impl Iterator<Item = &'x Node>) -> HashMap<&'x str, usize> {
         let mut out = HashMap::new();
@@ -251,6 +284,9 @@ impl Merger<'_> {
 
     fn inner(&self, sources: [&str; 3], nodes: [&Node; 3]) -> Option<Out> {
         if nodes.iter().any(|node| node.children.is_empty() || node.kind != nodes[B].kind) {
+            return None;
+        }
+        if misfit(nodes) || numbers(sources, nodes) {
             return None;
         }
         let rows = [B, L, R].map(|v| Row::of(sources[v], nodes[v], &nodes[v].children));
