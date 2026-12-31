@@ -105,6 +105,17 @@ fn line_end_note_stays_after_the_comma() {
 }
 
 #[test]
+fn neighbouring_fields_renamed() {
+    check(
+        "a.py",
+        "class A:\n    tarih: str\n    sehir: str\n",
+        "class A:\n    tarih: date\n    sehir: str\n",
+        "class A:\n    tarih_i: str\n    sehir_i: str\n",
+        "class A:\n    tarih_i: date\n    sehir_i: str\n",
+    );
+}
+
+#[test]
 fn moved_and_changed() {
     check(
         "a.js",

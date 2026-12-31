@@ -45,14 +45,21 @@ pub fn align(a: &[Node], b: &[Node]) -> Match {
         }
         let low = to[..i].iter().rev().flatten().next().map_or(0, |j| j + 1);
         let high = to[i + 1..].iter().flatten().next().copied().unwrap_or(b.len());
-        let mut close = (low..high).filter(|&j| !taken[j] && b[j].core().kind == a[i].core().kind && !b[j].core().children.is_empty());
-        let Some(j) = close.next() else { continue };
+        let fits = |j: usize| !taken[j] && b[j].core().kind == a[i].core().kind && !b[j].core().children.is_empty();
+        let mut close = (low..high).filter(|&j| fits(j));
+        let Some(first) = close.next() else { continue };
+        let only = close.next().is_none();
+        // Arada iki yanda da aynı sayıda düğüm varsa (art arda değişen adlar) sıradaki karşılığı bellidir.
+        let start = to[..i].iter().rposition(Option::is_some).map_or(0, |k| k + 1);
+        let end = to[i + 1..].iter().position(Option::is_some).map_or(a.len(), |k| i + 1 + k);
+        let twin = Some(low + (i - start)).filter(|&j| end - start == high - low && fits(j));
+        let j = twin.unwrap_or(first);
         let found = match (&a[i].key, &b[j].key) {
             (None, None) => single(a, &a[i]) && single(b, &b[j]),
             // Adı değişmiş bildirim: eski ad yenide, yeni ad eskide yoktur.
             (Some(old), Some(new)) => {
                 let has = |list: &[Node], key: &String| list.iter().any(|node| node.key.as_ref() == Some(key));
-                close.next().is_none() && !has(b, old) && !has(a, new) && a[i].core().similarity(b[j].core()) >= 0.5
+                (only || twin.is_some()) && !has(b, old) && !has(a, new) && a[i].core().similarity(b[j].core()) >= 0.5
             }
             _ => false,
         };

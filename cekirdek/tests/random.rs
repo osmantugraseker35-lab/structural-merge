@@ -64,7 +64,8 @@ fn shape(lang: &Lang, text: &str) -> Shape {
 fn seeds() -> impl Iterator<Item = u64> {
     let from: u64 = std::env::var("TOHUM_BASI").ok().and_then(|text| text.parse().ok()).unwrap_or(0);
     let count: u64 = std::env::var("TOHUM_SAYISI").ok().and_then(|text| text.parse().ok()).unwrap_or(150);
-    from..from + count
+    // 80120: Python'da art arda iki alanın adı değişirken birinin türü de değişiyordu.
+    (from..from + count).chain([80_120])
 }
 
 fn sorted(line: &str) -> Vec<char> {
