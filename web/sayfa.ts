@@ -2,6 +2,7 @@ import { Engine, LANGS, type LangName, type Piece, type Result, type Span } from
 import { langOf, read, type Work, write } from './catisma.ts';
 import { keeper } from './kayitlar.ts';
 import { SAMPLES } from './ornekler.ts';
+import './tema.ts';
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const editors = { left: find<HTMLTextAreaElement>('sol'), base: find<HTMLTextAreaElement>('ata'), right: find<HTMLTextAreaElement>('sag') };

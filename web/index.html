@@ -15,13 +15,17 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffd21f' d='M2 3h18v18H2z'/><path fill='%2340c4e8' d='M12 11h18v18H12z'/><path fill='%2331a35b' d='M12 11h8v10h-8z'/></svg>" />
+    <script>try { const t = localStorage.getItem('kaynak-tema'); if (t === 'koyu' || t === 'acik') document.documentElement.dataset.tema = t; } catch {}</script>
     <link rel="stylesheet" href="sayfa.css" />
   </head>
   <body>
     <header>
       <h1>kaynak</h1>
       <p>Git iki tarafın değiştirdiği satırda durur. Bu araç satıra değil koda bakar: aynı satırdaki iki ayrı değişikliği, aynı yere eklenen iki işlevi birleştirir.</p>
-      <a href="https://github.com/osmantugraseker35-lab/kaynak">GitHub'da kurulum</a>
+      <nav>
+        <a href="https://github.com/osmantugraseker35-lab/kaynak">GitHub'da kurulum</a>
+        <button type="button" class="tema" data-anahtar="kaynak-tema" data-koyu="Koyu tema" data-acik="Açık tema" hidden></button>
+      </nav>
     </header>
     <main>
       <div class="secim">

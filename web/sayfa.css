@@ -62,7 +62,11 @@ header p {
   margin: 0;
 }
 
-header a {
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1.25rem;
   justify-self: end;
 }
 
@@ -370,7 +374,7 @@ dialog.kayitlar {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  header a {
+  header nav {
     justify-self: start;
   }
 
@@ -378,5 +382,37 @@ dialog.kayitlar {
   .sonuclar {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 1.5rem;
+  }
+}
+
+:root[data-tema='acik'] {
+  color-scheme: light;
+}
+
+:root[data-tema='koyu'] {
+  color-scheme: dark;
+}
+
+.tema {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 0;
+  padding: 0;
+}
+
+.tema[hidden] {
+  display: none;
+}
+
+/* Kâğıda her zaman açık renkler basılır. */
+@media print {
+  :root,
+  :root[data-tema] {
+    color-scheme: light;
   }
 }
