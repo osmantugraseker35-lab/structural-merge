@@ -9,14 +9,15 @@ mod update;
 use std::borrow::Cow;
 use std::io::Write;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 use tao::dpi::LogicalSize;
-use tao::event::{Event, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoop};
+use tao::event::{Event, StartCause, WindowEvent};
+use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tao::platform::windows::IconExtWindows;
 use tao::window::{Icon, WindowBuilder};
 use wry::http::{Request, Response};
-use wry::{NewWindowResponse, WebContext, WebViewBuilder};
+use wry::{NewWindowResponse, PageLoadEvent, WebContext, WebViewBuilder};
 
 use net::wide;
 
@@ -53,7 +54,8 @@ fn main() {
 }
 
 fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
-    let event_loop = EventLoop::new();
+    let event_loop = EventLoopBuilder::<()>::with_user_event().build();
+    let unloaded = event_loop.create_proxy();
     let window = WindowBuilder::new()
         .with_title(TITLE)
         .with_window_icon(Icon::from_resource(1, None).ok())
@@ -85,7 +87,21 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
             }
         })
         .with_url(format!("{NAME}://localhost/index.html"))
+        .with_on_page_load_handler(move |event, url| {
+            if matches!(event, PageLoadEvent::Finished) && url == "about:blank" {
+                let _ = unloaded.send_event(());
+            }
+        })
         .with_clipboard(true)
+        // "Bağlantıyı kopyala" web'dekiyle aynı, başkasının da açabileceği adresi versin.
+        .with_initialization_script(concat!(
+            "if (navigator.clipboard) { const write = navigator.clipboard.writeText.bind(navigator.clipboard);",
+            "navigator.clipboard.writeText = (text) => write(String(text).replace(/^http:\\/\\/",
+            env!("CARGO_PKG_NAME"),
+            "\\.localhost\\/(index\\.html)?/, 'https://osmantugraseker35-lab.github.io/",
+            env!("CARGO_PKG_NAME"),
+            "/')); }"
+        ))
         .with_hotkeys_zoom(true)
         .with_navigation_handler(move |url| inside(&url, &origin) || open_outside(&url))
         .with_new_window_req_handler(move |url, _| {
@@ -106,11 +122,24 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
+    let mut closing: Option<Instant> = None;
     event_loop.run(move |event, _, control| {
-        *control = ControlFlow::Wait;
-        let _ = &webview;
-        if let Event::WindowEvent { event: WindowEvent::CloseRequested, .. } = event {
-            *control = ControlFlow::Exit;
+        *control = closing.map_or(ControlFlow::Wait, ControlFlow::WaitUntil);
+        match event {
+            // Sekme kapanırken olduğu gibi sayfaya "pagehide" gelsin, bekleyen kaydını yazsın.
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
+                if closing.is_some() || webview.load_url("about:blank").is_err() {
+                    *control = ControlFlow::Exit;
+                } else {
+                    window.set_visible(false);
+                    closing = Some(Instant::now() + Duration::from_secs(2));
+                    *control = ControlFlow::WaitUntil(closing.unwrap());
+                }
+            }
+            Event::UserEvent(()) | Event::NewEvents(StartCause::ResumeTimeReached { .. }) if closing.is_some() => {
+                *control = ControlFlow::Exit;
+            }
+            _ => {}
         }
     })
 }
@@ -139,6 +168,10 @@ fn open_outside(url: &str) -> bool {
 
 fn asset_path(request: &Request<Vec<u8>>) -> String {
     let mut path = decode(request.uri().path().trim_start_matches('/'));
+    // Pages'te /<depo>/ altında duran derleme, dosyalarını aynı yoldan ister.
+    if let Some(rest) = path.strip_prefix(NAME).and_then(|rest| rest.strip_prefix('/')) {
+        path = rest.to_owned();
+    }
     if path.is_empty() || path.ends_with('/') {
         path.push_str("index.html");
     }
