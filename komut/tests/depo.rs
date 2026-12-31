@@ -25,16 +25,24 @@ impl Repo {
 
     fn run(&self, program: &str, args: &[&str]) -> Output {
         let home = self.0.join(".git");
-        Command::new(program)
+        let mut command = Command::new(program);
+        command
             .args(args)
             .current_dir(&self.0)
             .env("HOME", &home)
             .env("XDG_CONFIG_HOME", home.join("ayar"))
             .env("GIT_CONFIG_GLOBAL", home.join("genel"))
             .env("GIT_CONFIG_NOSYSTEM", "1")
-            .envs([("GIT_AUTHOR_NAME", "a"), ("GIT_AUTHOR_EMAIL", "a@a"), ("GIT_COMMITTER_NAME", "a"), ("GIT_COMMITTER_EMAIL", "a@a")])
-            .output()
-            .unwrap()
+            .envs([("GIT_AUTHOR_NAME", "a"), ("GIT_AUTHOR_EMAIL", "a@a"), ("GIT_COMMITTER_NAME", "a"), ("GIT_COMMITTER_EMAIL", "a@a")]);
+        loop {
+            match command.output() {
+                // Kopyalanan programın yazma ucu, o sırada süreç açan başka bir testte bir an açık kalabilir.
+                Err(error) if error.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                out => return out.unwrap(),
+            }
+        }
     }
 
     #[track_caller]
@@ -88,11 +96,12 @@ fn deleted_program_leaves_markers() {
     let copy = repo.0.join(".git/kaynak'ın kopyası.exe");
     std::fs::copy(PROGRAM, &copy).unwrap();
     assert!(repo.run(copy.to_str().unwrap(), &["kur"]).status.success());
-    std::fs::remove_file(&copy).unwrap();
+    let away = copy.with_extension("yok");
+    std::fs::rename(&copy, &away).unwrap();
     assert_eq!(repo.run("git", &["merge", "sag"]).status.code(), Some(1));
     assert!(repo.text().contains("<<<<<<< HEAD\n") && repo.text().contains(">>>>>>> sag\n"), "{}", repo.text());
 
-    std::fs::copy(PROGRAM, &copy).unwrap();
+    std::fs::rename(&away, &copy).unwrap();
     repo.git(&["merge", "--abort"]);
     repo.git(&["merge", "-q", "sag", "-m", "birleşti"]);
     assert_eq!(repo.text(), MERGED);
