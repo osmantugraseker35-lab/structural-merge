@@ -19,7 +19,8 @@ jobs:
         with:
           node-version: 24
       - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add wasm32-unknown-unknown
-      - run: npm ci && npm run wasm && npm run build
+      - run: cargo test --locked
+      - run: npm ci && npm run wasm && npm run typecheck && npm test && npm run build
         working-directory: web
       - run: cargo test --release --locked && cargo build --release --locked
         working-directory: masaustu

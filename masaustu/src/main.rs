@@ -13,11 +13,11 @@ use std::time::{Duration, Instant};
 
 use tao::dpi::LogicalSize;
 use tao::event::{Event, StartCause, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoopBuilder};
+use tao::event_loop::{ControlFlow, EventLoop};
 use tao::platform::windows::IconExtWindows;
 use tao::window::{Icon, WindowBuilder};
 use wry::http::{Request, Response};
-use wry::{NewWindowResponse, PageLoadEvent, WebContext, WebViewBuilder};
+use wry::{NewWindowResponse, WebContext, WebViewBuilder};
 
 use net::wide;
 
@@ -40,78 +40,99 @@ fn main() {
     }
     let exe = std::env::current_exe().ok();
     if let Err(error) = run(exe.clone()) {
-        if let Some(exe) = &exe
+        // Veri klasörü meşgulse sorun yeni sürümde değildir, eskisine dönülmez.
+        if !busy(&error.to_string())
+            && let Some(exe) = &exe
             && update::rollback(exe)
         {
             let _ = std::process::Command::new(exe).spawn();
             return;
         }
-        message(&format!(
-            "Pencere açılamadı.\n\nBu program Microsoft Edge WebView2 ister. Windows 11'de hazır gelir, Windows 10'da \
-             https://go.microsoft.com/fwlink/p/?LinkId=2124703 adresinden kurulabilir.\n\nAyrıntı: {error}"
-        ));
+        message(&explain(&error.to_string()));
     }
 }
 
-fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
-    let event_loop = EventLoopBuilder::<()>::with_user_event().build();
-    let unloaded = event_loop.create_proxy();
-    let window = WindowBuilder::new()
-        .with_title(TITLE)
-        .with_window_icon(Icon::from_resource(1, None).ok())
-        .with_inner_size(LogicalSize::new(1280.0, 820.0))
-        .build(&event_loop)?;
+/// WebView2, veri klasörü kapanmakta olan ya da başka ayarla açılmış bir süreçteyken bu hatayı verir.
+fn busy(error: &str) -> bool {
+    error.contains("0x8007139F")
+}
 
+fn explain(error: &str) -> String {
+    let reason = if wry::webview_version().is_err() {
+        "Bu program Microsoft Edge WebView2 ister. Windows 11'de hazır gelir, Windows 10'da \
+         https://go.microsoft.com/fwlink/p/?LinkId=2124703 adresinden kurulabilir."
+    } else if busy(error) {
+        "Program zaten açık ya da arka planda tam kapanmamış olabilir. Pencerelerini kapatıp birkaç saniye \
+         sonra yeniden deneyin; olmazsa bilgisayarı yeniden başlatın."
+    } else {
+        "Beklenmeyen bir sorun çıktı. Bilgisayarı yeniden başlatıp bir daha deneyin."
+    };
+    format!("Pencere açılamadı.\n\n{reason}\n\nAyrıntı: {error}")
+}
+
+fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
+    let event_loop = EventLoop::new();
     // Kayıtlar exe nereden açılırsa açılsın aynı yerde durur.
     let data = std::env::var_os("LOCALAPPDATA").map(|local| PathBuf::from(local).join("osmantugraseker35-lab").join(NAME));
     let mut context = WebContext::new(data);
-    let origin = format!("http://{NAME}.localhost/");
-    let popup_origin = origin.clone();
-    let webview = WebViewBuilder::new_with_web_context(&mut context)
-        .with_asynchronous_custom_protocol(NAME.into(), |_, request, responder| {
-            let path = asset_path(&request);
-            let prefix = env!("APP_REMOTE_PREFIX");
-            match path.strip_prefix(prefix) {
-                Some(rest) if !prefix.is_empty() => {
-                    let url = format!("{}{rest}", env!("APP_REMOTE_URL"));
-                    std::thread::spawn(move || {
-                        let mut body = Vec::new();
-                        responder.respond(match net::get(&url, &mut body) {
-                            Ok(()) => reply(&path, Cow::Owned(body)),
-                            // İnternet yoksa derleme anındaki kopya verilir.
-                            Err(_) => asset(&path),
+    // Az önce kapanan ya da güncellenen program klasörü birkaç saniye tutabilir; bu sürede yeniden denenir.
+    let mut attempt = 0;
+    let (window, webview) = loop {
+        let window = WindowBuilder::new()
+            .with_title(TITLE)
+            .with_window_icon(Icon::from_resource(1, None).ok())
+            .with_inner_size(LogicalSize::new(1280.0, 820.0))
+            .build(&event_loop)?;
+        let origin = format!("http://{NAME}.localhost/");
+        let popup_origin = origin.clone();
+        let built = WebViewBuilder::new_with_web_context(&mut context)
+            .with_asynchronous_custom_protocol(NAME.into(), |_, request, responder| {
+                let path = asset_path(&request);
+                let prefix = env!("APP_REMOTE_PREFIX");
+                match path.strip_prefix(prefix) {
+                    Some(rest) if !prefix.is_empty() => {
+                        let url = format!("{}{rest}", env!("APP_REMOTE_URL"));
+                        std::thread::spawn(move || {
+                            let mut body = Vec::new();
+                            responder.respond(match net::get(&url, &mut body) {
+                                Ok(()) => reply(&path, Cow::Owned(body)),
+                                // İnternet yoksa derleme anındaki kopya verilir.
+                                Err(_) => asset(&path),
+                            });
                         });
-                    });
+                    }
+                    _ => responder.respond(asset(&path)),
                 }
-                _ => responder.respond(asset(&path)),
-            }
-        })
-        .with_url(format!("{NAME}://localhost/index.html"))
-        .with_on_page_load_handler(move |event, url| {
-            if matches!(event, PageLoadEvent::Finished) && url == "about:blank" {
-                let _ = unloaded.send_event(());
-            }
-        })
-        .with_clipboard(true)
-        // "Bağlantıyı kopyala" web'dekiyle aynı, başkasının da açabileceği adresi versin.
-        .with_initialization_script(concat!(
-            "if (navigator.clipboard) { const write = navigator.clipboard.writeText.bind(navigator.clipboard);",
-            "navigator.clipboard.writeText = (text) => write(String(text).replace(/^http:\\/\\/",
-            env!("CARGO_PKG_NAME"),
-            "\\.localhost\\/(index\\.html)?/, 'https://osmantugraseker35-lab.github.io/",
-            env!("CARGO_PKG_NAME"),
-            "/')); }"
-        ))
-        .with_hotkeys_zoom(true)
-        .with_navigation_handler(move |url| inside(&url, &origin) || open_outside(&url))
-        .with_new_window_req_handler(move |url, _| {
-            if inside(&url, &popup_origin) {
-                return NewWindowResponse::Allow;
-            }
-            open_outside(&url);
-            NewWindowResponse::Deny
-        })
-        .build(&window)?;
+            })
+            .with_url(format!("{NAME}://localhost/index.html"))
+            .with_clipboard(true)
+            // "Bağlantıyı kopyala" web'dekiyle aynı, başkasının da açabileceği adresi versin.
+            .with_initialization_script(concat!(
+                "if (navigator.clipboard) { const write = navigator.clipboard.writeText.bind(navigator.clipboard);",
+                "navigator.clipboard.writeText = (text) => write(String(text).replace(/^http:\\/\\/",
+                env!("CARGO_PKG_NAME"),
+                "\\.localhost\\/(index\\.html)?/, 'https://osmantugraseker35-lab.github.io/",
+                env!("CARGO_PKG_NAME"),
+                "/')); }"
+            ))
+            .with_hotkeys_zoom(true)
+            .with_navigation_handler(move |url| inside(&url, &origin) || open_outside(&url))
+            .with_new_window_req_handler(move |url, _| {
+                if inside(&url, &popup_origin) {
+                    return NewWindowResponse::Allow;
+                }
+                open_outside(&url);
+                NewWindowResponse::Deny
+            })
+            .build(&window);
+        match built {
+            Ok(webview) => break (window, webview),
+            Err(error) if busy(&error.to_string()) && attempt < 20 => attempt += 1,
+            Err(error) => return Err(error.into()),
+        }
+        drop(window);
+        std::thread::sleep(Duration::from_millis(250));
+    };
 
     // Güncellemeye her açılışta bir kez, arayüzü bekletmeden ve sessizce bakılır.
     if let Some(exe) = exe {
@@ -122,25 +143,20 @@ fn run(exe: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
-    let mut closing: Option<Instant> = None;
-    event_loop.run(move |event, _, control| {
-        *control = closing.map_or(ControlFlow::Wait, ControlFlow::WaitUntil);
-        match event {
-            // Sekme kapanırken olduğu gibi sayfaya "pagehide" gelsin, bekleyen kaydını yazsın.
-            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
-                if closing.is_some() || webview.load_url("about:blank").is_err() {
-                    *control = ControlFlow::Exit;
-                } else {
-                    window.set_visible(false);
-                    closing = Some(Instant::now() + Duration::from_secs(2));
-                    *control = ControlFlow::WaitUntil(closing.unwrap());
-                }
-            }
-            Event::UserEvent(()) | Event::NewEvents(StartCause::ResumeTimeReached { .. }) if closing.is_some() => {
-                *control = ControlFlow::Exit;
-            }
-            _ => {}
+    let mut closing = false;
+    event_loop.run(move |event, _, control| match event {
+        // Sayfa bekleyen kaydını "pagehide" ile yazar. Sayfa açıkken gönderilir ki IndexedDB yazması da bitebilsin.
+        Event::WindowEvent { event: WindowEvent::CloseRequested, .. } if !closing => {
+            closing = true;
+            let _ = webview.evaluate_script("dispatchEvent(new PageTransitionEvent('pagehide'))");
+            window.set_visible(false);
+            // Sayfa takılmış olsa bile süre dolunca kapanılır.
+            *control = ControlFlow::WaitUntil(Instant::now() + Duration::from_millis(500));
         }
+        Event::WindowEvent { event: WindowEvent::CloseRequested, .. } | Event::NewEvents(StartCause::ResumeTimeReached { .. }) => {
+            *control = ControlFlow::Exit;
+        }
+        _ => {}
     })
 }
 
@@ -168,12 +184,14 @@ fn open_outside(url: &str) -> bool {
 
 fn asset_path(request: &Request<Vec<u8>>) -> String {
     let mut path = decode(request.uri().path().trim_start_matches('/'));
-    // Pages'te /<depo>/ altında duran derleme, dosyalarını aynı yoldan ister.
-    if let Some(rest) = path.strip_prefix(NAME).and_then(|rest| rest.strip_prefix('/')) {
-        path = rest.to_owned();
-    }
     if path.is_empty() || path.ends_with('/') {
         path.push_str("index.html");
+    }
+    // Pages'te /<depo>/ altında duran derleme, dosyalarını aynı yoldan ister.
+    if !FILES.iter().any(|(file, _)| *file == path)
+        && let Some(rest) = path.strip_prefix(NAME).and_then(|rest| rest.strip_prefix('/'))
+    {
+        path = rest.to_owned();
     }
     path
 }
