@@ -139,7 +139,7 @@ const kept = keeper<Work>({
   key: 'kaynak',
   extension: '.kaynak.json',
   accept: '',
-  suggest: 'çakışma',
+  suggest: document.documentElement.lang === 'en' ? 'conflict' : 'çakışma',
   current: work,
   open: (opened, name) => {
     fileName = name.includes('.') && !name.endsWith('.kaynak.json') ? name : 'birlesmis.txt';
