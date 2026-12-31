@@ -1,0 +1,13 @@
+[package]
+name = "olcum"
+description = "Depoların eski birleştirmelerini yeniden yapar"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kaynak-cekirdek = { path = "../cekirdek" }
