@@ -10,6 +10,12 @@ Git çakışmalarını satırlara değil kodun yapısına bakarak çözen birle�
 
 JavaScript, TypeScript, TSX, Python, Java, C#, Go, Rust ve JSON tanır. Öbür dosyalarda git'in kendi birleştirmesi geçerlidir.
 
+## İndir
+
+Windows için [kaynak.exe](https://github.com/osmantugraseker35-lab/kaynak/releases/latest/download/kaynak.exe): indirip çift tıkla, kurulum istemez. Deneme sayfasının aynısıdır.
+
+Exe imzasız olduğu için Windows ilk açılışta uyarır: "Ek bilgi", sonra "Yine de çalıştır". WebView2 ister, Windows 11'de hazır gelir. Her açılışta bir kez yeni sürüm için GitHub'a bakar.
+
 ## Kurulum
 
 Rust 1.98 ya da yenisi ve bir C derleyicisi gerekir.
@@ -90,6 +96,10 @@ kaynak coz     # or resolve the conflicts of a merge in progress
 ```
 
 On 1,503 files that git left conflicted in 10 open source repositories not looked at during development, it resolved 737, and 630 of those match what the person committed that day. mergiraf 0.20 resolved 739 with 595 matching.
+
+### Download
+
+[kaynak.exe](https://github.com/osmantugraseker35-lab/kaynak/releases/latest/download/kaynak.exe) for Windows runs the same page as the browser demo, no installation. It is unsigned, so Windows warns on first launch: "More info", then "Run anyway". It needs WebView2, which Windows 11 includes, and checks GitHub for an update once at each launch.
 
 ## Geliştirme
 

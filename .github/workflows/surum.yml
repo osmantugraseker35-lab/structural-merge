@@ -1,0 +1,37 @@
+name: sürüm
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add wasm32-unknown-unknown
+      - run: npm ci && npm run wasm && npm run build
+        working-directory: web
+      - run: cargo test --release --locked && cargo build --release --locked
+        working-directory: masaustu
+      - name: Yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AD: kaynak.exe
+        run: |
+          surum=${GITHUB_REF_NAME#v}
+          test "$surum" = "$(grep -m1 '^version' masaustu/Cargo.toml | cut -d'"' -f2)"
+          cp "masaustu/target/release/$AD" .
+          printf '{"surum":"%s","dosya":"%s","boyut":%s,"sha256":"%s"}\n' \
+            "$surum" "$AD" "$(stat -c %s "$AD")" "$(sha256sum "$AD" | cut -c1-64)" > surum.json
+          gh release create "$GITHUB_REF_NAME" "$AD" surum.json --title "$GITHUB_REF_NAME" \
+            --notes "Windows için \`$AD\`: indirip çift tıkla, kurulum istemez."
