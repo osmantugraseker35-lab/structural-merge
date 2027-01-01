@@ -6,7 +6,11 @@ use kaynak_cekirdek::render::{Piece, read_markers};
 use crate::Failure;
 
 fn output(args: &[&str]) -> Result<Output, Failure> {
-    Command::new("git").args(args).stdin(Stdio::null()).output().map_err(|error| format!("git çalıştırılamadı: {error}"))
+    Command::new("git")
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| say!("could not run git: {error}", "git çalıştırılamadı: {error}"))
 }
 
 pub fn run(args: &[&str]) -> Result<String, Failure> {
@@ -58,7 +62,7 @@ impl Folder {
                 Err(error) => return Err(format!("{}: {error}", path.display())),
             }
         }
-        Err("geçici klasör açılamadı".into())
+        Err(say!("could not create a temporary folder", "geçici klasör açılamadı"))
     }
 }
 

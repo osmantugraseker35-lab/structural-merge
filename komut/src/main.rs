@@ -1,3 +1,5 @@
+#[macro_use]
+mod say;
 mod git;
 mod setup;
 
@@ -9,7 +11,7 @@ use kaynak_cekirdek::parse::parse;
 use kaynak_cekirdek::render::{Markers, Side, choose, read_markers, render};
 use kaynak_cekirdek::{How, Merged, Reason, improve};
 
-const HELP: &str = "\
+const HELP_TR: &str = "\
 Git çakışmalarını kodun yapısına bakarak çözer.
 
   kaynak kur [--genel]       bu depoda (ya da bütün depolarda) birleştirmeleri üstlenir
@@ -20,8 +22,24 @@ Git çakışmalarını kodun yapısına bakarak çözer.
   kaynak birlestir <ortak ata> <bizim> <onların>
                              sonucu ekrana yazar
   kaynak diller              tanınan uzantılar
+  --lang <tr|en>             yazıların dili (varsayılan: en)
 
 Çıkış kodu: 0 çakışma yok, 1 çakışma kaldı, 2 hata.";
+
+const HELP_EN: &str = "\
+Resolves git conflicts by looking at the structure of the code.
+
+  kaynak install [--global]      take over merges in this repository (or in all of them)
+  kaynak uninstall [--global]    restore git as it was
+  kaynak resolve [file...]       resolve the conflicts left in a merge in progress
+      --add                      mark files with no conflicts left with `git add`
+      --force                    rewrite a file even if it was edited by hand
+  kaynak merge <base> <ours> <theirs>
+                                 print the result
+  kaynak languages               recognised extensions
+  --lang <tr|en>                 language of the output (default: en)
+
+Exit code: 0 no conflicts, 1 conflicts left, 2 error.";
 
 /// Bundan büyük dosyada git'in sonucu kalır.
 const LARGEST: usize = 4 << 20;
@@ -43,21 +61,34 @@ fn main() -> ExitCode {
 
 /// Çakışma kalmadıysa `true`.
 fn run(args: &[String]) -> Result<bool, Failure> {
-    let (flags, rest): (Vec<&str>, Vec<&str>) = args.iter().map(String::as_str).partition(|arg| arg.starts_with("--"));
+    let args = say::take_language(args)?;
+    if args.first() == Some(&"surucu") {
+        return driver(&args[1..]);
+    }
+    let (flags, mut rest): (Vec<&str>, Vec<&str>) = args.into_iter().partition(|arg| arg.starts_with("--"));
+    if let Some(command) = rest.first_mut() {
+        *command = match *command {
+            "install" => "kur",
+            "uninstall" => "kaldir",
+            "resolve" => "coz",
+            "merge" => "birlestir",
+            "languages" => "diller",
+            other => other,
+        };
+    }
     let known: &[&str] = match rest.first() {
-        Some(&"kur" | &"kaldir") => &["--genel"],
-        Some(&"coz") => &["--ekle", "--zorla"],
-        Some(&"surucu") => return driver(&args[1..]),
+        Some(&"kur" | &"kaldir") => &["--global", "--genel"],
+        Some(&"coz") => &["--add", "--ekle", "--force", "--zorla"],
         _ => &["--yardim", "--help"],
     };
     if let Some(flag) = flags.iter().find(|flag| !known.contains(flag)) {
-        return Err(format!("tanınmayan seçenek: {flag}"));
+        return Err(say!("unknown option: {flag}", "tanınmayan seçenek: {flag}"));
     }
-    let has = |name| flags.contains(&name);
+    let has = |english, turkish| flags.contains(&english) || flags.contains(&turkish);
     match rest[..] {
-        ["kur"] => setup::install(has("--genel")).map(|()| true),
-        ["kaldir"] => setup::remove(has("--genel")).map(|()| true),
-        ["coz", ref files @ ..] => resolve(files, has("--ekle"), has("--zorla")),
+        ["kur"] => setup::install(has("--global", "--genel")).map(|()| true),
+        ["kaldir"] => setup::remove(has("--global", "--genel")).map(|()| true),
+        ["coz", ref files @ ..] => resolve(files, has("--add", "--ekle"), has("--force", "--zorla")),
         ["birlestir", base, left, right] => {
             let [first, ours, theirs] = [base, left, right].map(|path| read(Path::new(path)));
             let (text, merged) = combine(left, [&first?, &ours?, &theirs?], [base, left, right], 7)?;
@@ -69,22 +100,25 @@ fn run(args: &[String]) -> Result<bool, Failure> {
             Ok(true)
         }
         [] => {
-            println!("{HELP}");
+            println!("{}", if say::turkish() { HELP_TR } else { HELP_EN });
             Ok(true)
         }
-        _ => Err("komut anlaşılmadı, `kaynak --yardim` yazın".into()),
+        _ => Err(say!("unknown command, run `kaynak --help`", "komut anlaşılmadı, `kaynak --yardim` yazın")),
     }
 }
 
 /// Git'in çağırdığı biçim. Sonuç bizim sürümün dosyasına yazılır.
-fn driver(args: &[String]) -> Result<bool, Failure> {
+fn driver(args: &[&str]) -> Result<bool, Failure> {
     let [base, left, right, size, path, labels @ ..] = args else {
-        return Err("sürücü git tarafından çağrılır, kurmak için `kaynak kur` yazın".into());
+        return Err(say!(
+            "the driver is called by git, to install it run `kaynak install`",
+            "sürücü git tarafından çağrılır, kurmak için `kaynak kur` yazın"
+        ));
     };
     let texts = [base, left, right].map(|file| read(Path::new(file)));
     let [base, ours, theirs] = texts;
     // Eski git sürümleri etiketleri vermez, yer tutucu olduğu gibi gelir.
-    let label = |at: usize, other: &'static str| labels.get(at).map(String::as_str).filter(|text| !text.starts_with('%')).unwrap_or(other);
+    let label = |at: usize, other: &'static str| labels.get(at).copied().filter(|text| !text.starts_with('%')).unwrap_or(other);
     let labels = [label(0, "ortak ata"), label(1, "bizim"), label(2, "onların")];
     let merged = combine(path, [&base?, &ours?, &theirs?], labels, size.parse().unwrap_or(7))?;
     write(Path::new(left), &merged.0)?;
@@ -97,21 +131,33 @@ fn resolve(files: &[&str], add: bool, force: bool) -> Result<bool, Failure> {
     let root = git::root()?;
     let found = git::conflicted(files)?;
     if found.is_empty() {
-        println!("Çakışan dosya yok.");
+        println!("{}", say!("No conflicted files.", "Çakışan dosya yok."));
         return Ok(true);
     }
     let mut left_over = false;
     for name in &found {
         let path = root.join(name);
         let Some(sources) = git::stages(name) else {
-            println!("{name}: bir taraf silmiş, eklemiş ya da metin değil, dokunulmadı");
+            println!(
+                "{}",
+                say!(
+                    "{name}: deleted or added on one side, or not text, left alone",
+                    "{name}: bir taraf silmiş, eklemiş ya da metin değil, dokunulmadı"
+                )
+            );
             left_over = true;
             continue;
         };
         let sources = sources.each_ref().map(String::as_str);
         let now = read(&path)?;
         if !force && edited(&now, sources)? {
-            println!("{name}: elle değiştirilmiş, dokunulmadı (baştan yazmak için --zorla)");
+            println!(
+                "{}",
+                say!(
+                    "{name}: edited by hand, left alone (--force writes it again)",
+                    "{name}: elle değiştirilmiş, dokunulmadı (baştan yazmak için --zorla)"
+                )
+            );
             left_over = true;
             continue;
         }
@@ -139,12 +185,15 @@ fn edited(now: &str, sources: [&str; 3]) -> Result<bool, Failure> {
 
 fn report(path: &str, merged: &Merged) {
     let left = merged.conflicts().count();
+    let count = if left == 1 { "1 conflict".to_owned() } else { format!("{left} conflicts") };
     let note = match (merged.how, merged.reason) {
-        (How::Tree, _) if left == 0 => "çözüldü".to_owned(),
+        (How::Tree, _) if left == 0 => say!("resolved", "çözüldü"),
         (_, Some(Reason::Clean)) => return,
-        (How::Tree, _) => format!("{left} çakışma kaldı"),
-        (_, Some(Reason::Syntax)) => format!("{left} çakışma kaldı, sürümlerden birinin sözdizimi bozuk"),
-        _ => format!("{left} çakışma kaldı, git'in sonucu bırakıldı"),
+        (How::Tree, _) => say!("{count} left", "{left} çakışma kaldı"),
+        (_, Some(Reason::Syntax)) => {
+            say!("{count} left, one of the versions has a syntax error", "{left} çakışma kaldı, sürümlerden birinin sözdizimi bozuk")
+        }
+        _ => say!("{count} left, git's result kept", "{left} çakışma kaldı, git'in sonucu bırakıldı"),
     };
     eprintln!("kaynak: {path}: {note}");
 }
@@ -155,7 +204,7 @@ fn write(path: &Path, text: &str) -> Result<(), Failure> {
 
 fn read(path: &Path) -> Result<String, Failure> {
     let bytes = std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
-    String::from_utf8(bytes).map_err(|_| format!("{}: UTF-8 değil", path.display()))
+    String::from_utf8(bytes).map_err(|_| say!("{}: not UTF-8", "{}: UTF-8 değil", path.display()))
 }
 
 /// Git'in sonucundan başlar, çakışma varsa ağaca bakar. Dil tanınmıyorsa git'in sonucu kalır.

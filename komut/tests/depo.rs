@@ -166,3 +166,25 @@ fn unknown_files_get_the_result_of_git() {
     assert_eq!((out.status.code(), String::from_utf8(out.stdout).unwrap().as_str()), (Some(0), "BİR\niki\nÜÇ\n"));
     assert_eq!(repo.run(PROGRAM, &["birlestir", "yok", "sol.txt", "sag.txt"]).status.code(), Some(2));
 }
+
+#[test]
+fn output_is_english_unless_turkish_is_asked() {
+    let mut files = Vec::new();
+    let runs: [(&[&str], &str, &str, &str); 2] = [
+        (&["install"], "Installed: ", "kaynak: a.js: 1 conflict left", "kaynak install [--global]"),
+        (&["kur", "--lang", "tr"], "Kuruldu: ", "kaynak: a.js: 1 çakışma kaldı", "kaynak kur [--genel]"),
+    ];
+    for (install, installed, left, usage) in runs {
+        let lang = &install[1..];
+        let repo = Repo::new(&format!("yazi{}", lang.len()));
+        repo.commit("import { a, b } from 'x';\n\nf(0, 9);\n", "sol 2");
+        let out = repo.run(PROGRAM, install);
+        assert!(String::from_utf8_lossy(&out.stdout).starts_with(installed), "{out:?}");
+        let out = repo.run("git", &["merge", "sag"]);
+        assert!(String::from_utf8_lossy(&out.stderr).contains(left), "{out:?}");
+        files.push(repo.text());
+        let help = repo.run(PROGRAM, &[&["--help"][..], lang].concat());
+        assert!(String::from_utf8_lossy(&help.stdout).contains(usage), "{help:?}");
+    }
+    assert_eq!(files[0], files[1]);
+}

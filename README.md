@@ -29,21 +29,21 @@ cargo install --git https://github.com/osmantugraseker35-lab/structural-merge ka
 ```
 
 ```
-kaynak kur             take over merges in this repository
-kaynak kur --genel     in all repositories
-kaynak kaldir          restore git as it was
+kaynak install             take over merges in this repository
+kaynak install --global    in all repositories
+kaynak uninstall           restore git as it was
 ```
 
-`kur` adds a merge driver to the git config and writes the extensions into `.git/info/attributes`; it does not touch the files in the repository. If the program is later deleted, or cannot read a file, git's own merge takes over.
+`install` adds a merge driver to the git config and writes the extensions into `.git/info/attributes`; it does not touch the files in the repository. If the program is later deleted, or cannot read a file, git's own merge takes over.
 
 It can also be used on a merge already in progress, without installing the driver:
 
 ```
-kaynak coz             resolve the conflicts git left
-kaynak coz --ekle      mark files with no conflicts left with `git add`
+kaynak resolve           resolve the conflicts git left
+kaynak resolve --add     mark files with no conflicts left with `git add`
 ```
 
-`coz` skips a file you have started fixing by hand; `--zorla` makes it write it again. The command line speaks Turkish.
+`resolve` skips a file you have started fixing by hand; `--force` makes it write it again. The command line writes in English; `--lang tr` switches to Turkish, and `install --lang tr` keeps the merge driver Turkish too.
 
 ## How it merges
 
@@ -148,7 +148,7 @@ kaynak coz             git'in bıraktığı çakışmaları çözer
 kaynak coz --ekle      çakışması kalmayanları `git add` ile işaretler
 ```
 
-Elle düzeltmeye başladığın dosyayı `coz` atlar, baştan yazması için `--zorla` gerekir.
+Elle düzeltmeye başladığın dosyayı `coz` atlar, baştan yazması için `--zorla` gerekir. Komut satırı İngilizce yazar; `--lang tr` ile Türkçeye geçer, `kur --lang tr` birleştirme sürücüsünü de Türkçe kurar.
 
 ## Nasıl birleştiriyor
 
