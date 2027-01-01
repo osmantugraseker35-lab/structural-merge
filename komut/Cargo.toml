@@ -1,11 +1,15 @@
 [package]
-name = "kaynak"
+name = "kaynak-komut"
 description = "Git çakışmalarını kodun yapısına bakarak çözer"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+
+[[bin]]
+name = "kaynak"
+path = "src/main.rs"
 
 [lints]
 workspace = true

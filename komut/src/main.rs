@@ -99,11 +99,11 @@ fn run(args: &[String]) -> Result<bool, Failure> {
             LANGS.iter().for_each(|lang| println!("{:<12} {}", lang.name, lang.extensions.join(" ")));
             Ok(true)
         }
-        [] => {
+        [] | ["-h"] => {
             println!("{}", if say::turkish() { HELP_TR } else { HELP_EN });
             Ok(true)
         }
-        _ => Err(say!("unknown command, run `kaynak --help`", "komut anlaşılmadı, `kaynak --yardim` yazın")),
+        _ => Err(say!("unknown command, run `kaynak --help`", "komut anlaşılmadı, `kaynak --yardim --lang tr` yazın")),
     }
 }
 

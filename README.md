@@ -25,7 +25,7 @@ If you use the old `kaynak.exe`, it cannot update itself: download `structural-m
 Needs Rust 1.98 or newer and a C compiler.
 
 ```
-cargo install --git https://github.com/osmantugraseker35-lab/structural-merge kaynak
+cargo install --git https://github.com/osmantugraseker35-lab/structural-merge kaynak-komut
 ```
 
 ```
@@ -130,7 +130,7 @@ Exe imzasız olduğu için Windows ilk açılışta uyarır: "Ek bilgi", sonra "
 Rust 1.98 ya da yenisi ve bir C derleyicisi gerekir.
 
 ```
-cargo install --git https://github.com/osmantugraseker35-lab/structural-merge kaynak
+cargo install --git https://github.com/osmantugraseker35-lab/structural-merge kaynak-komut
 ```
 
 ```
